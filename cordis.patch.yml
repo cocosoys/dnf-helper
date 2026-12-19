@@ -1,0 +1,5 @@
+# 把 dnf-helper 插件插入当前 profile。
+- insert:
+    - id: dnf-helper
+      name: '@local/dnf-helper'
+      config: {}

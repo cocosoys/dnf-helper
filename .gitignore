@@ -1,0 +1,7 @@
+node_modules/
+.live/
+*.log
+
+# 本地分析用的 APK 与解包产物（体积大、含二进制）
+temp/
+.apk/

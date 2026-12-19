@@ -1,0 +1,27 @@
+{
+  "name": "@local/dnf-helper",
+  "version": "0.3.0",
+  "private": true,
+  "description": "DNF 角色信息：QQ 扫码登录后遍历全部大区服务器，取回角色与详情（战力/公会/觉醒）",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "exports": {
+    ".": "./index.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "lib",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "icon.svg"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  }
+}
