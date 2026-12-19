@@ -1,6 +1,6 @@
 {
   "name": "@local/dnf-helper",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "private": true,
   "description": "DNF 角色信息：QQ 扫码登录后遍历全部大区服务器，取回角色与详情（战力/公会/觉醒）",
   "type": "module",

@@ -8,9 +8,13 @@
 
 ## 结构
 
-    index.js            插件入口，注册 8 个工具
+    index.js            插件入口，注册 9 个工具
+    lib/constants.js    协议常量：游戏 ID、设备指纹、Gh-Header、兜底密钥
+    lib/config.js       读写 <workDir>/config.json，并从 APK 提取密钥
+    lib/apk.js          手写 zip 解析，从 APK 里取出 libapp.so / dex
+    lib/provider.js     角色数据获取的抽象层（端游已实现，手游占位）
     lib/xxtea.js        XXTEA 加解密
-    lib/client.js       请求封装：加密 / 解密 / gunzip / 退避重试
+    lib/client.js       请求封装：加密 / 解密 / gunzip / 退避重试 / 密钥验证
     lib/auth.js         QQ 扫码登录：授权页 URL + 粘贴回调换 token
     lib/store.js        登录态、断点、服务器缓存、角色快照
     lib/roles.js        arearoles 并发遍历 + 断点续传 + 去重
@@ -23,11 +27,47 @@
 | dnf_login_start | 返回授权页 URL，用户扫码 |
 | dnf_login_finish | 用粘贴的回调地址换助手 token 并保存 |
 | dnf_accounts | 列出 / 删除已保存的登录态 |
-| dnf_servers | 拉服务器清单（缓存 7 天） |
+| dnf_config | 查看 / 修改配置：密钥、设备指纹、默认游戏；可从 APK 自动提取密钥 |
+| dnf_servers | 拉服务器清单（缓存 7 天，按游戏隔离） |
 | dnf_sync_roles | 遍历服务器抓角色（断点续传，可多账号） |
 | dnf_roles | 查询已抓到的角色，支持按账号/大区/服务器/等级/职业过滤 |
 | dnf_role_detail | 单角色详情：战力、公会、觉醒阶段、游戏年龄、在线状态 |
 | dnf_role_overview | 跨服主要角色总览（含战力），比全量遍历快但只覆盖部分服务器 |
+
+## 配置
+
+配置写在 <DSH_HOME>/dnf-helper/config.json，不传该文件时按内置默认值工作。
+三项内容：
+
+| 字段 | 说明 |
+|---|---|
+| xxteaKey | 协议密钥，随客户端版本会变。变了以后所有请求报「响应无法解密」 |
+| device | 设备指纹（19 项）。**不推荐修改**：改错会被服务端拒绝，且错误信息不说明原因 |
+| gameId | 默认游戏，10014 端游 / 20014 手游 |
+
+**自动获取密钥**（推荐）：把 DNF 助手 APK 放到本机任意位置，然后
+
+    dnf_config { action: "grab-key", apkPath: "D:\path\to\dnf.apk" }
+
+它会解包 APK 里的 libapp.so 与 classes*.dex，把每个 16 位十六进制串都当成候选密钥，
+再用候选密钥真发一次 /game/server —— 能解出合法响应的才是真密钥。这样能排除掉
+Dart 字符串池里的 "0123456789abcdef" 这类误报。实测 169MB 的 APK 约 0.5 秒。
+
+也可以手动设置：dnf_config { action: "set-key", key: "…" }，会先验证再保存，解不开就不写入。
+恢复默认用 dnf_config { action: "reset" }。
+
+## 游戏 ID
+
+| 游戏 | gameId | 大区 |
+|---|---|---|
+| DNF 端游 | 10014 | 30 个大区 / 116 个服务器 |
+| DNF 手游 | 20014 | 5 个大区（全服 / 手Q-安卓 / 手Q-苹果 / 微信-安卓 / 微信-苹果） |
+
+两个值都来自 /game/commongames 的「端游」「手游」分组，不是猜的。
+
+**手游侧尚未实现**：gameId 与服务器清单能拉到，但角色相关接口的形态还没验证，
+所以 lib/provider.js 里手游的五个方法都直接抛错。切到 20014 后角色工具会明确报
+「DNF手游侧尚未实现」，而不是返回看起来成功但内容是空的结果。
 
 ## 登录
 
@@ -48,9 +88,9 @@ dnf_roles 默认按等级从高到低返回，可用 summary: true 只看统计�
 ## 数据落点
 
 <DSH_HOME>/dnf-helper/（默认 ~/.dsh/dnf-helper），含 accounts.json / checkpoint.json /
-servers.json / roles.json。
+servers.json / roles.json / config.json。
 
-token 是敏感凭证，不要提交到版本库；accounts.json 由插件以 0600 写入
+token 是敏感凭证，不要提交到版本库；accounts.json 与 config.json 由插件以 0600 写入
 （Windows 上 POSIX mode 不生效，属平台限制）。
 
 ## 装备 / 资产接口（/play 命名空间）
@@ -84,3 +124,6 @@ attr1（增幅）/ attr2（锻造）/ attr3 / growAttr / emblemInfos。
 - **仓库没有对应接口**。/play 的 45 条路径里没有仓库语义的。
 
 以上接口本插件暂未封装成工具（当前只用到 /game/ 下的角色级数据）。
+
+注意 /play/ 与 /game/ 用的是同一套加密与登录态，gameId 参数也共用同一份配置，
+所以将来要加装备类工具时不需要再动协议层。

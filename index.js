@@ -1,10 +1,15 @@
 // DNF 角色信息插件：扫码登录、遍历服务器、读取自己的角色数据。
 // 只做一件事——把账号下所有大区服务器的角色原样取回来。不涉及任何表格写入。
+//
+// 协议常量（gameId / 设备指纹 / XXTEA 密钥）集中在 lib/constants.js，
+// 其中密钥与设备指纹可以在 <workDir>/config.json 里覆盖，见 dnf_config。
 import { oauthUrl, exchange } from './lib/auth.js';
-import { fetchServers } from './lib/client.js';
+import { probeKey } from './lib/client.js';
 import { workDir, loadAccounts, upsertAccount, removeAccount, loadServersCache, saveServersCache, loadRoles, saveRoles, clearCheckpoint } from './lib/store.js';
 import { flattenServers, syncAccount, dedupeRoles } from './lib/roles.js';
-import { fetchRoleInfo, fetchRoleCard, fetchRoleOverview } from './lib/detail.js';
+import { loadConfig, saveConfig, configPath, extractKey } from './lib/config.js';
+import { providerFor, listProviders } from './lib/provider.js';
+import { DEFAULT_DEVICE, DEFAULT_GAME, GAME } from './lib/constants.js';
 
 export const name = 'dnf-helper';
 export const inject = ['tools'];
@@ -36,6 +41,23 @@ function pickAccounts(accounts, uin) {
   return found;
 }
 
+/**
+ * 组装请求用的 auth 上下文。
+ *
+ * 每次调用都从配置里现取密钥与设备指纹，这样 dnf_config 改完立刻生效，
+ * 不需要重启插件。
+ */
+function authOf(account, cfg, gameId) {
+  return {
+    userId: account.userId,
+    token: account.token,
+    uin: account.uin,
+    key: new TextEncoder().encode(cfg.xxteaKey),
+    device: cfg.device,
+    gameId: gameId ?? cfg.gameId,
+  };
+}
+
 export function apply(ctx, config) {
   const work = dir(config);
 
@@ -45,8 +67,9 @@ export function apply(ctx, config) {
     parameters: { type: 'object', additionalProperties: false, properties: {} },
     isConcurrencySafe: () => true,
     async execute() {
+      const cfg = loadConfig(work);
       return JSON.stringify({
-        url: oauthUrl(),
+        url: oauthUrl(cfg.device),
         steps: [
           '在浏览器打开 url（手机与电脑同一网络时也可直接用手机扫码）。',
           '用要登录的 QQ 扫码并在手机上确认授权。',
@@ -70,7 +93,12 @@ export function apply(ctx, config) {
     },
     isConcurrencySafe: () => false,
     async execute(args) {
-      const account = await exchange(args.callback);
+      const cfg = loadConfig(work);
+      const account = await exchange(args.callback, {
+        key: new TextEncoder().encode(cfg.xxteaKey),
+        device: cfg.device,
+        gameId: cfg.gameId,
+      });
       upsertAccount(work, account);
       return JSON.stringify({ ok: true, account: accountSummary(account), workDir: work });
     },
@@ -103,6 +131,122 @@ export function apply(ctx, config) {
   });
 
   ctx.tools.register({
+    name: 'dnf_config',
+    description:
+      '查看或修改插件配置（XXTEA 密钥、设备指纹、默认游戏）。' +
+      'action=get 查看；set-key 手动设密钥；grab-key 从 DNF 助手 APK 自动提取密钥（推荐）；' +
+      'set-device 改设备指纹（不推荐）；set-game 切换端游/手游；reset 恢复默认。',
+    parameters: {
+      type: 'object',
+      additionalProperties: false,
+      properties: {
+        action: {
+          type: 'string',
+          enum: ['get', 'set-key', 'grab-key', 'set-device', 'set-game', 'reset'],
+          description: '默认 get。',
+        },
+        key: text('set-key 时用：16 位十六进制密钥。'),
+        apkPath: text('grab-key 时用：DNF 助手 APK 的完整路径。'),
+        device: { type: 'object', description: 'set-device 时用：要覆盖的设备指纹字段，只需传要改的项。' },
+        gameId: { type: 'string', enum: [GAME.PC.id, GAME.MOBILE.id], description: 'set-game 时用：' + GAME.PC.id + ' 端游 / ' + GAME.MOBILE.id + ' 手游。' },
+        uin: text('grab-key 时用：拿哪个账号的登录态去验证候选密钥；省略时用第一个。'),
+      },
+    },
+    isConcurrencySafe: () => false,
+    async execute(args) {
+      const action = args.action ?? 'get';
+
+      if (action === 'get') {
+        const cfg = loadConfig(work);
+        return JSON.stringify({
+          configFile: configPath(work),
+          exists: loadConfig(work).xxteaKey !== undefined,
+          xxteaKey: cfg.xxteaKey,
+          gameId: cfg.gameId,
+          gameLabel: cfg.gameId === GAME.MOBILE.id ? GAME.MOBILE.name : GAME.PC.name,
+          device: cfg.device,
+          deviceNote: '设备指纹不推荐修改：改错会被服务端拒绝，且错误信息不会说明原因。',
+          games: listProviders(),
+        });
+      }
+
+      if (action === 'reset') {
+        const next = saveConfig(work, {
+          xxteaKey: undefined,
+          gameId: DEFAULT_GAME.id,
+          device: { ...DEFAULT_DEVICE },
+        });
+        return JSON.stringify({ ok: true, configFile: configPath(work), xxteaKey: next.xxteaKey, gameId: next.gameId });
+      }
+
+      if (action === 'set-key') {
+        if (!args.key) throw new Error('set-key 需要 key（16 位十六进制）');
+        if (!/^[0-9a-fA-F]{16}$/.test(args.key)) throw new Error('密钥格式不对：应为 16 位十六进制，实际 ' + args.key);
+        const cfg = loadConfig(work);
+        const ok = await probeKey(args.key, { key: new TextEncoder().encode(args.key), device: cfg.device, gameId: cfg.gameId }, { gameId: cfg.gameId });
+        if (!ok) throw new Error('这个密钥解不开响应，没有保存。确认是否抄错，或用 grab-key 自动提取。');
+        const next = saveConfig(work, { xxteaKey: args.key.toLowerCase() });
+        return JSON.stringify({ ok: true, xxteaKey: next.xxteaKey, configFile: configPath(work) });
+      }
+
+      if (action === 'grab-key') {
+        if (!args.apkPath) throw new Error('grab-key 需要 apkPath（DNF 助手 APK 的完整路径）');
+        const all = loadAccounts(work);
+        if (all.length === 0) throw new Error('grab-key 需要先用一个账号验证密钥，先跑 dnf_login_start。');
+        const account = pickAccounts(all, args.uin)[0];
+        const cfg = loadConfig(work);
+
+        const result = await extractKey(args.apkPath, (candidate) =>
+          probeKey(
+            candidate,
+            { userId: account.userId, token: account.token, uin: account.uin, device: cfg.device, gameId: cfg.gameId },
+            { gameId: cfg.gameId },
+          ),
+        );
+        const next = saveConfig(work, { xxteaKey: result.key });
+        return JSON.stringify({
+          ok: true,
+          xxteaKey: next.xxteaKey,
+          from: result.from,
+          triedCandidates: result.candidates.length,
+          configFile: configPath(work),
+        });
+      }
+
+      if (action === 'set-device') {
+        if (!args.device || typeof args.device !== 'object') throw new Error('set-device 需要 device 对象');
+        const unknown = Object.keys(args.device).filter((k) => !(k in DEFAULT_DEVICE));
+        if (unknown.length > 0) {
+          throw new Error('不认识的设备字段：' + unknown.join(', ') + '。可用字段见 dnf_config 的 get 返回。');
+        }
+        const next = saveConfig(work, { device: args.device });
+        return JSON.stringify({
+          ok: true,
+          device: next.device,
+          warning: '设备指纹不推荐修改。改错会被服务端拒绝，且错误信息不会说明原因。',
+        });
+      }
+
+      if (action === 'set-game') {
+        if (!args.gameId) throw new Error('set-game 需要 gameId');
+        providerFor(args.gameId); // 不认识的 id 在这里就会报错
+        const next = saveConfig(work, { gameId: String(args.gameId) });
+        const provider = providerFor(next.gameId);
+        return JSON.stringify({
+          ok: true,
+          gameId: next.gameId,
+          gameLabel: provider.label,
+          note: next.gameId === GAME.MOBILE.id
+            ? '手游侧尚未实现，切过去以后角色相关工具会明确报错。'
+            : '端游侧已实现。',
+        });
+      }
+
+      throw new Error('未知 action：' + action + '，只支持 get / set-key / grab-key / set-device / set-game / reset。');
+    },
+  });
+
+  ctx.tools.register({
     name: 'dnf_servers',
     description: '拉取全部大区与服务器清单，默认缓存 7 天。',
     parameters: {
@@ -118,12 +262,15 @@ export function apply(ctx, config) {
       const all = loadAccounts(work);
       if (all.length === 0) throw new Error('还没有登录任何账号，先跑 dnf_login_start。');
       const account = pickAccounts(all, args.uin)[0];
+      const cfg = loadConfig(work);
+      const provider = providerFor(cfg.gameId);
       if (!args.refresh) {
-        const cached = loadServersCache(work);
+        const cached = loadServersCache(work, cfg.gameId);
         // 命中缓存时的返回字段要和重新拉取时一致，否则调用方得写两套取值逻辑。
         if (cached) {
           return JSON.stringify({
             cached: true,
+            gameId: cfg.gameId,
             fetchedAt: cached.fetchedAt,
             areaCount: cached.areas.length,
             serverCount: flattenServers(cached.areas).length,
@@ -131,10 +278,10 @@ export function apply(ctx, config) {
           });
         }
       }
-      const payload = await fetchServers({ userId: account.userId, token: account.token, uin: account.uin });
+      const payload = await provider.fetchServers(authOf(account, cfg));
       const areas = payload.data ?? [];
-      saveServersCache(work, areas);
-      return JSON.stringify({ cached: false, fetchedAt: new Date().toISOString(), areaCount: areas.length, serverCount: flattenServers(areas).length, areas });
+      saveServersCache(work, areas, cfg.gameId);
+      return JSON.stringify({ cached: false, gameId: cfg.gameId, fetchedAt: new Date().toISOString(), areaCount: areas.length, serverCount: flattenServers(areas).length, areas });
     },
   });
 
@@ -155,33 +302,34 @@ export function apply(ctx, config) {
       const all = loadAccounts(work);
       if (all.length === 0) throw new Error('还没有登录任何账号，先跑 dnf_login_start。');
       const accounts = pickAccounts(all, args.uin);
+      const cfg = loadConfig(work);
+      const provider = providerFor(cfg.gameId);
 
       // 服务器清单与账号无关，拉一次共享。
-      let cache = loadServersCache(work);
+      let cache = loadServersCache(work, cfg.gameId);
       if (!cache) {
         const first = accounts[0];
-        const payload = await fetchServers({ userId: first.userId, token: first.token, uin: first.uin });
-        saveServersCache(work, payload.data ?? []);
-        cache = loadServersCache(work);
+        const payload = await provider.fetchServers(authOf(first, cfg));
+        saveServersCache(work, payload.data ?? [], cfg.gameId);
+        cache = loadServersCache(work, cfg.gameId);
       }
       const servers = flattenServers(cache?.areas ?? []);
       if (servers.length === 0) throw new Error('服务器清单为空，先用 dnf_servers 拉一次。');
 
+      const fingerprint = servers.map((s) => s.areaId + '-' + s.serverId).join(',');
       if (args.reset) clearCheckpoint(work);
 
-      // 断点按 runId 分组。runId 必须只由「账号 + 服务器清单」决定：
-      // 若掺进时间戳，每次调用都是新 run，断点永远命中不了，续传等于没做。
-      const fingerprint = servers.length + ':' + servers[0].areaId + ':' + servers[0].serverId;
       const summary = [];
       let collected = [];
       for (const account of accounts) {
         const runId = 'sync-' + account.uin + '-' + fingerprint;
         const result = await syncAccount({
-          auth: { userId: account.userId, token: account.token, uin: account.uin },
+          auth: authOf(account, cfg),
           servers,
           dir: work,
           runId,
           concurrency: args.concurrency ?? 6,
+          provider,
         });
         collected = collected.concat(result.roles);
         summary.push({
@@ -277,6 +425,7 @@ export function apply(ctx, config) {
       });
     },
   });
+
   ctx.tools.register({
     name: 'dnf_role_detail',
     description: '查单个角色的完整信息：战力、公会、觉醒阶段、游戏年龄、在线状态、图标等。',
@@ -297,9 +446,11 @@ export function apply(ctx, config) {
       const all = loadAccounts(work);
       if (all.length === 0) throw new Error('还没有登录任何账号，先跑 dnf_login_start。');
       const account = pickAccounts(all, args.uin)[0];
-      const auth = { userId: account.userId, token: account.token, uin: account.uin };
+      const cfg = loadConfig(work);
+      const provider = providerFor(cfg.gameId);
+      const auth = authOf(account, cfg);
       const role = { roleId: String(args.roleId), areaId: args.areaId ?? 0, serverId: args.serverId ?? 0 };
-      const info = await fetchRoleInfo(auth, role);
+      const info = await provider.fetchRoleInfo(auth, role);
       if (!info) throw new Error('没查到角色 ' + role.roleId + '，确认 roleId / areaId / serverId 是否配套。');
       // 接口本身不校验归属：随便给一个 roleId 也能拿到别人的角色。
       // 这里必须自己挡一道，否则工具会变成「按 ID 查任意玩家」的越权入口。
@@ -313,7 +464,7 @@ export function apply(ctx, config) {
         throw new Error('角色 ' + role.roleId + ' 不在当前账号已抓取的角色里。先跑 dnf_sync_roles，或确认 roleId 是否写错。');
       }
       const result = { roleId: role.roleId, info };
-      if (args.includeCard) result.card = await fetchRoleCard(auth, role);
+      if (args.includeCard) result.card = await provider.fetchRoleCard(auth, role);
       return JSON.stringify(result);
     },
   });
@@ -335,7 +486,9 @@ export function apply(ctx, config) {
       const all = loadAccounts(work);
       if (all.length === 0) throw new Error('还没有登录任何账号，先跑 dnf_login_start。');
       const account = pickAccounts(all, args.uin)[0];
-      const overview = await fetchRoleOverview({ userId: account.userId, token: account.token, uin: account.uin });
+      const cfg = loadConfig(work);
+      const provider = providerFor(cfg.gameId);
+      const overview = await provider.fetchRoleOverview(authOf(account, cfg));
       const rows = [...overview.roles];
       if (args.sort === 'fight') rows.sort((a, b) => b.fight - a.fight || b.level - a.level);
       else if (args.sort === 'name') rows.sort((a, b) => a.roleName.localeCompare(b.roleName));
