@@ -8,9 +8,13 @@
 
 ## 结构
 
-    index.js            插件入口，注册 9 个工具
+    index.js            插件入口，注册 14 个工具
+    client.js           浏览器半边：插件页令牌卡片 + 设置页「DNF 助手」分区
     lib/constants.js    协议常量：游戏 ID、设备指纹、Gh-Header、兜底密钥
     lib/config.js       读写 <workDir>/config.json，并从 APK 提取密钥
+    lib/configops.js    配置操作（工具与设置页共用同一份实现）
+    lib/tokenops.js     令牌操作（工具与插件页共用同一份实现）
+    lib/bridge.js       自建 POST 路由 api/dnf-helper-token，页面据此调 Host
     lib/apk.js          手写 zip 解析，从 APK 里取出 libapp.so / dex
     lib/provider.js     角色数据获取的抽象层（端游已实现，手游占位）
     lib/xxtea.js        XXTEA 加解密
@@ -19,6 +23,7 @@
     lib/store.js        登录态、断点、服务器缓存、角色快照
     lib/roles.js        arearoles 并发遍历 + 断点续传 + 去重
     lib/detail.js       roleinfo / rolecard / 跨服总览
+    lib/growth.js       /play 下的养成数据：装备、属性、金币、誓约、团本、冒险团
 
 ## 工具
 
@@ -33,6 +38,10 @@
 | dnf_roles | 查询已抓到的角色，支持按账号/大区/服务器/等级/职业过滤 |
 | dnf_role_detail | 单角色详情：战力、公会、觉醒阶段、游戏年龄、在线状态 |
 | dnf_role_overview | 跨服主要角色总览（含战力），比全量遍历快但只覆盖部分服务器 |
+| dnf_role_equipment | 装备与装扮：14 件实装 + 19 件装扮（含幻化），含品质、增幅、锻造、徽章 |
+| dnf_role_stats | 战力与名望：战力值、名望阶段、战力排名、名望阶梯表、成就、荣誉、誓约、徽章 |
+| dnf_role_assets | 资产与进度：金币、点券、临期道具、团本记录、冒险团卡片 |
+| dnf_account_info | 账号信息：登录设备记录、头像历史、助手侧角色列表 |
 
 ## 配置
 
@@ -55,6 +64,23 @@ Dart 字符串池里的 "0123456789abcdef" 这类误报。实测 169MB 的 APK �
 
 也可以手动设置：dnf_config { action: "set-key", key: "…" }，会先验证再保存，解不开就不写入。
 恢复默认用 dnf_config { action: "reset" }。
+
+### 可视化配置
+
+设置页左侧导航的 **DNF 助手** 分区提供同样的能力，不需要手改 JSON：
+
+| 项 | 可做什么 |
+|---|---|
+| 数据目录 | 只读展示，方便知道 config.json 在哪 |
+| XXTEA 密钥 | 显示打码后的当前值（头尾各四位）+ 直接粘贴新密钥保存 |
+| 从 APK 提取 | 填 APK 完整路径，用已登录账号验证候选密钥 |
+| 默认游戏 | 端游 / 手游下拉切换 |
+| 设备指纹 | 只显示项数，改它需要 dnf_config set-device |
+| 恢复默认 | 密钥、游戏、设备指纹一起回内置值 |
+
+分区下方就是插件页那张登录令牌卡片（账号、剩余天数、更新令牌、删除、迁移到官方存储），
+所以登录和配置都在同一个页面里。所有按钮都走 api/dnf-helper-token 的 POST 路由，
+与 agent 工具共用 lib/configops.js / lib/tokenops.js —— 两边不会走偏。
 
 ## 游戏 ID
 
@@ -102,7 +128,7 @@ token 是敏感凭证，不要提交到版本库；accounts.json 与 config.json
 
 | 接口 | 返回 |
 |---|---|
-| /play/dnfrolewc | 已穿戴装备与装扮（武器/称号/防具/首饰/特殊装备/宠物/光环 + 18 件装扮），含品质、增幅、锻造 |
+| /play/dnfrolewc | 已穿戴装备与装扮（14 件实装 + 19 件装扮，光环归装扮栏），含品质、增幅、锻造 |
 | /play/dnfrolemoneyinfo | 金币、点券、临期道具数 |
 | /play/dnfrolecoreattrs | 核心属性、战力、名望值、名望历史、职业排名 |
 | /play/getdnfsimpleattrs | 成就数、荣誉截图数、战斗力 |
@@ -123,7 +149,10 @@ attr1（增幅）/ attr2（锻造）/ attr3 / growAttr / emblemInfos。
   的正常表现，而非参数问题。
 - **仓库没有对应接口**。/play 的 45 条路径里没有仓库语义的。
 
-以上接口本插件暂未封装成工具（当前只用到 /game/ 下的角色级数据）。
+除 /play/dnfrolewearequiplist 外，其余 7 条都已封装：dnf_role_equipment（dnfrolewc）、
+dnf_role_stats（dnfrolecoreattrs + getdnfsimpleattrs + dnfrolewcother）、
+dnf_role_assets（dnfrolemoneyinfo + getdnfmraiddata + getteamdata）、
+dnf_account_info（getuserserverrolelist + /user 下的设备与头像）。
 
 注意 /play/ 与 /game/ 用的是同一套加密与登录态，gameId 参数也共用同一份配置，
 所以将来要加装备类工具时不需要再动协议层。
