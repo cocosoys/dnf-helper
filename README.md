@@ -8,7 +8,7 @@
 
 ## 结构
 
-    index.js            插件入口，注册 14 个工具
+    index.js            插件入口，注册 16 个工具
     client.js           浏览器半边：插件页令牌卡片 + 设置页「DNF 助手」分区
     lib/constants.js    协议常量：游戏 ID、设备指纹、Gh-Header、兜底密钥
     lib/config.js       读写 <workDir>/config.json，并从 APK 提取密钥
@@ -24,6 +24,7 @@
     lib/roles.js        arearoles 并发遍历 + 断点续传 + 去重
     lib/detail.js       roleinfo / rolecard / 跨服总览
     lib/growth.js       /play 下的养成数据：装备、属性、金币、誓约、团本、冒险团
+    lib/signin.js       签到与礼包领取（写操作）
 
 ## 工具
 
@@ -42,6 +43,8 @@
 | dnf_role_stats | 战力与名望：战力值、名望阶段、战力排名、名望阶梯表、成就、荣誉、誓约、徽章 |
 | dnf_role_assets | 资产与进度：金币、点券、临期道具、团本记录、冒险团卡片 |
 | dnf_account_info | 账号信息：登录设备记录、头像历史、助手侧角色列表 |
+| dnf_sign_in | 当天签到（写操作，不可撤销；重复调用安全，已签返回 already:true） |
+| dnf_claim_gift | 领周/月签到礼包（写操作，不可撤销；type 0 当日 / 1 周月礼包） |
 
 ## 配置
 
@@ -156,3 +159,30 @@ dnf_account_info（getuserserverrolelist + /user 下的设备与头像）。
 
 注意 /play/ 与 /game/ 用的是同一套加密与登录态，gameId 参数也共用同一份配置，
 所以将来要加装备类工具时不需要再动协议层。
+## 签到与礼包（/game/signin、/game/gamesignin）
+
+两个工具都是**写操作**，服务端不可撤销：补签次数、礼包次数用掉就没了。
+按用户确认的口径，这里不加 confirm 参数，调用即生效。
+
+| 工具 | 接口 | 参数 | 语义 |
+|---|---|---|---|
+| dnf_sign_in | /game/signin | roleId, year, month, day, date | 签「当天」一天 |
+| dnf_claim_gift | /game/gamesignin | roleId, type, date, gameId | type=0 当日签到型，type=1 周/月礼包型 |
+
+踩过的坑：
+
+- **date 必须是 YYYY-MM-DD 带横线**。写成 YYYYMMDD 返回「参数异常，请稍后重试」，
+  看起来像缺参数，其实只是格式不对。
+- **/game/signin 只能签当天**。传历史日期一样返回「今天已经补签过了，请明天再试吧」，
+  所以它做不了补签历史 —— 接口名里的「补签」指的是补今天。
+- **查不到签到状态**。/game/getsigninstatus 与 /game/getsignin 被网关挡在 401
+  （路径不在白名单，不是鉴权问题，任何参数都绕不过），所以拿不到「本月还能补几次」。
+  只能从调用结果反推：成功 = `data:true`，已签 = 「今天已经补签过了」。
+- **/game/gamesignin 的 type 只接受 0 和 1**。dex 里 SignInForGiftActivity 传的是 2，
+  但实测 2 返回「签到类型不合法」。0 和 1 的区别：0 当日签到型，1 周/月礼包型。
+- **限流按账号 + 接口算**。连续探测会返回 -30107「您操作太频繁，请稍后重试」，
+  dnf_claim_gift 会把这种情况标成 `retryable:true`，等 60~90 秒再试即可。
+- **礼包失败不抛错**。不满足条件（如 -30154「当前日期不可签到」）是正常业务状态，
+  工具返回 `ok:false` 加原因；只有传输层错误（无法解密、网络）才抛。
+
+时间用本地时间算天，不用 UTC —— 否则每天 0~8 点之间会签错日期。

@@ -751,6 +751,63 @@ export function apply(ctx, config) {
     },
   });
 
+  ctx.tools.register({
+    name: 'dnf_sign_in',
+    output: jsonOut,
+    description:
+      '当天签到（会真的签，不可撤销）。只签今天一天：这个接口做不了补签历史，传历史日期一样按今天处理。' +
+      '重复调用安全 —— 已签过会返回 already:true 而不是报错。' +
+      '注意查不到「本月还能补几次」：状态查询接口被网关挡住（401），只能从调用结果反推。',
+    parameters: {
+      type: 'object',
+      additionalProperties: false,
+      properties: {
+        roleId: text('角色 ID，从 dnf_roles 的返回里取。'),
+        areaId: { type: 'integer', description: '大区 ID，与 roleId 配套。' },
+        serverId: { type: 'integer', description: '服务器 ID，与 roleId 配套。' },
+        uin: text('用哪个账号的登录态；省略时用第一个。'),
+      },
+      required: ['roleId'],
+    },
+    isConcurrencySafe: () => false,
+    async execute(args) {
+      const { provider, role, auth } = await resolveRole(ctx, work, args);
+      const result = await provider.signInToday(auth, role);
+      return JSON.stringify({ roleId: role.roleId, ...result });
+    },
+  });
+
+  ctx.tools.register({
+    name: 'dnf_claim_gift',
+    output: jsonOut,
+    description:
+      '领周/月签到礼包（会真的领，不可撤销）。type=0 当日签到型、type=1 周/月礼包型，默认 1。' +
+      '不满足条件时返回 ok:false 与原因（如「当前日期不可签到」），不算工具失败；' +
+      '遇到「您操作太频繁」会带 retryable:true，等 60~90 秒再试。',
+    parameters: {
+      type: 'object',
+      additionalProperties: false,
+      properties: {
+        roleId: text('角色 ID，从 dnf_roles 的返回里取。'),
+        areaId: { type: 'integer', description: '大区 ID，与 roleId 配套。' },
+        serverId: { type: 'integer', description: '服务器 ID，与 roleId 配套。' },
+        uin: text('用哪个账号的登录态；省略时用第一个。'),
+        type: {
+          type: 'integer',
+          enum: [0, 1],
+          description: '0 当日签到型，1 周/月礼包型；默认 1。其它值服务端会返回「签到类型不合法」。',
+        },
+      },
+      required: ['roleId'],
+    },
+    isConcurrencySafe: () => false,
+    async execute(args) {
+      const { provider, role, auth } = await resolveRole(ctx, work, args);
+      const result = await provider.claimGift(auth, role, { type: args.type });
+      return JSON.stringify({ roleId: role.roleId, ...result });
+    },
+  });
+
   // 插件页「更新令牌」按钮的后端。
   //
   // 只在宿主提供 webServer 时才挂：没有 Web 界面的宿主上这个服务不存在，
