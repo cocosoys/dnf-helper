@@ -125,6 +125,7 @@ window.__ModuleLoader__.load({
       '.dsh-dnf-flabel{font-size:12px;font-weight:500;color:var(--dsw-alias-label-primary);}',
       '.dsh-dnf-fdesc{font-size:11px;color:var(--dsw-alias-label-secondary);}',
       '.dsh-dnf-pre{font-family:var(--dsw-font-family-mono, ui-monospace, monospace);font-size:12px;line-height:1.5;margin:0;padding:10px 12px;border-radius:8px;border:1px solid var(--dsw-alias-border-l2);background:var(--dsw-alias-bg-layer-1);max-height:320px;overflow:auto;white-space:pre-wrap;word-break:break-word;}',
+      '.dsh-dnf-devicegrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;}',
       // 区服视图：三种排布共用一套行样式，右上角一个按钮循环切换。
       '.dsh-dnf-zones{display:flex;flex-direction:column;gap:10px;}',
       '.dsh-dnf-zbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}',
@@ -200,13 +201,11 @@ window.__ModuleLoader__.load({
         noExpiry: '有效期未知',
         refresh: '更新令牌',
         remove: '删除',
-        migrate: '迁移到官方存储',
         cancel: '取消',
         openAuth: '打开授权页',
         submit: '提交回调地址',
         callbackPlaceholder: '把扫码后跳转的整段地址粘到这里（auth://tauth.qq.com/#access_token=...）',
         savedAt: '保存于 {d}',
-        migrating: '正在迁移…',
         removing: '正在删除…',
         submitting: '正在提交…',
         refreshing: '正在准备授权页…',
@@ -214,9 +213,13 @@ window.__ModuleLoader__.load({
         removed: '已删除。',
         nav: 'DNF 助手',
         secConfigTitle: '插件配置',
-        secConfigDesc: '改完立即生效，不需要重启插件。',
         secWorkDir: '数据目录',
         secWorkDirDesc: '角色快照、服务器缓存与 config.json 都在这里。',
+        secWorkDirPick: '选择目录',
+        secMoveConfirm: '确定把数据移动到以下目录吗？目标目录必须是空目录：{dir}',
+        secMoveDone: '数据已移动到 {dir}。',
+        secMovePickFail: '浏览器没给出目录的本地路径（只有桌面端能给）。',
+        secMoveBusy: '正在移动…',
         secKey: 'XXTEA 密钥',
         secKeyDesc: '客户端升级后会变，变了以后所有请求都会报「响应无法解密」。',
         secKeyCurrent: '当前 {key}',
@@ -232,6 +235,10 @@ window.__ModuleLoader__.load({
         secGameDesc: '端游侧已实现；手游侧接口尚未验证，切过去后角色相关工具会明确报错。',
         secDevice: '设备指纹',
         secDeviceValue: '共 {n} 项，与真实客户端一致',
+        secDeviceConfig: '配置',
+        secDeviceTitle: '配置设备指纹',
+        secDeviceDesc: '不推荐修改。改错会被服务端拒绝，且错误信息不会说明原因。',
+        secDeviceSaved: '设备指纹已更新。',
         secReset: '恢复默认',
         secResetDesc: '密钥回内置值、游戏回端游、设备指纹回内置指纹。',
         secSaved: '已保存。',
@@ -280,6 +287,7 @@ window.__ModuleLoader__.load({
         toolsPickClose: '关闭',
         toolsPickRole: '选择角色',
         toolsPickRoleTitle: '选择角色',
+        toolsRoleAutoFill: '选择角色后，大区 / 服务器 / 账号会自动带入，不用单独填写。',
         toolsRoleFilter: '筛选条件',
         toolsRoleFetch: '获取角色',
         toolsRoleFetching: '获取中…',
@@ -324,13 +332,11 @@ window.__ModuleLoader__.load({
         noExpiry: 'Expiry unknown',
         refresh: 'Refresh token',
         remove: 'Remove',
-        migrate: 'Migrate to host storage',
         cancel: 'Cancel',
         openAuth: 'Open authorisation page',
         submit: 'Submit callback URL',
         callbackPlaceholder: 'Paste the whole redirected URL here (auth://tauth.qq.com/#access_token=...)',
         savedAt: 'Saved {d}',
-        migrating: 'Migrating…',
         removing: 'Removing…',
         submitting: 'Submitting…',
         refreshing: 'Preparing the authorisation page…',
@@ -338,9 +344,13 @@ window.__ModuleLoader__.load({
         removed: 'Removed.',
         nav: 'DNF Helper',
         secConfigTitle: 'Plugin configuration',
-        secConfigDesc: 'Changes apply immediately; no plugin restart needed.',
         secWorkDir: 'Data directory',
         secWorkDirDesc: 'Role snapshots, the server cache and config.json live here.',
+        secWorkDirPick: 'Choose directory',
+        secMoveConfirm: 'Move the data to this directory? The target must be empty: {dir}',
+        secMoveDone: 'Data moved to {dir}.',
+        secMovePickFail: 'The browser did not expose the directory path (only the desktop app can).',
+        secMoveBusy: 'Moving…',
         secKey: 'XXTEA key',
         secKeyDesc: 'Changes with client updates; once it does, every request reports an undecryptable response.',
         secKeyCurrent: 'current {key}',
@@ -356,6 +366,10 @@ window.__ModuleLoader__.load({
         secGameDesc: 'The PC client is implemented; the mobile API is unverified, so role tools report an explicit error after switching.',
         secDevice: 'Device fingerprint',
         secDeviceValue: '{n} fields, matching the real client',
+        secDeviceConfig: 'Configure',
+        secDeviceTitle: 'Configure device fingerprint',
+        secDeviceDesc: 'Not recommended. A wrong value is rejected by the server without a clear error.',
+        secDeviceSaved: 'Device fingerprint updated.',
         secReset: 'Restore defaults',
         secResetDesc: 'Resets the key, the game and the device fingerprint to their built-in values.',
         secSaved: 'Saved.',
@@ -403,6 +417,7 @@ window.__ModuleLoader__.load({
         toolsPickClose: 'Close',
         toolsPickRole: 'Pick role',
         toolsPickRoleTitle: 'Pick a role',
+        toolsRoleAutoFill: 'After picking a role, area / server / account are filled in automatically.',
         toolsRoleFilter: 'Filters',
         toolsRoleFetch: 'Load roles',
         toolsRoleFetching: 'Loading…',
@@ -618,11 +633,6 @@ window.__ModuleLoader__.load({
         await load();
       });
 
-      const onMigrate = () => run('migrate', async () => {
-        await post('migrate');
-        await load();
-      });
-
       if (status === null) {
         return h('div', { className: 'dsh-dnf-card' },
           h('p', { className: 'dsh-dnf-hint' }, error || t('loading')));
@@ -640,7 +650,7 @@ window.__ModuleLoader__.load({
       return h('div', { className: 'dsh-dnf-card' },
         h('div', { className: 'dsh-dnf-head' },
           h('h3', { className: 'dsh-dnf-title' }, t('title')),
-          h('p', { className: 'dsh-dnf-hint' }, status.backendHint ?? '')),
+        ),
         accounts.length === 0
           ? h('p', { className: 'dsh-dnf-hint' }, t('empty'))
           : h('ul', { className: 'dsh-dnf-list' },
@@ -661,13 +671,6 @@ window.__ModuleLoader__.load({
             onCancel: () => setPending(null),
             onSubmit,
           }),
-        status.backend === 'file'
-          ? h('div', { className: 'dsh-dnf-actions' },
-            h('button', {
-              type: 'button', className: 'dsh-dnf-btn',
-              disabled: busy !== '', onClick: onMigrate,
-            }, busy === 'migrate' ? t('migrating') : t('migrate')))
-          : null,
         error === '' ? null : h('p', { className: 'dsh-dnf-error' }, error),
         notice === '' ? null : h('p', { className: 'dsh-dnf-ok' }, notice));
     }
@@ -698,6 +701,19 @@ window.__ModuleLoader__.load({
       } catch {
         return '';
       }
+    }
+
+    /**
+     * 选目录：借用 webkitdirectory 拿到目录里第一个文件的路径，再剥掉相对路径得到目录本身。
+     */
+    function pickLocalDir(file) {
+      const full = pickLocalPath(file);
+      if (full === '') return '';
+      const rel = String(file?.webkitRelativePath ?? '');
+      if (rel !== '' && full.endsWith(rel)) {
+        return full.slice(0, -rel.length).replace(/[\\/]+$/, '');
+      }
+      return full.replace(/[\\/][^\\/]*$/, '');
     }
 
     // 工具在界面上的本地化名称、说明与调试引导；Host 侧 description 是给模型看的，
@@ -769,20 +785,18 @@ window.__ModuleLoader__.load({
       dnf_token: {
         zh: {
           title: '登录令牌管理',
-          desc: '查看有效期、刷新授权地址、提交回调、迁移旧账号。',
+          desc: '查看有效期、刷新授权地址、提交回调。',
           steps: [
             '先选 action=status 看每个账号的令牌状态。',
             '需要换令牌：action=refresh 拿授权页，扫码后用 action=finish 填 callback。',
-            'action=migrate 把旧本地账号搬进官方存储。',
           ],
         },
         en: {
           title: 'Token management',
-          desc: 'Check expiry, refresh the auth URL, submit a callback or migrate legacy accounts.',
+          desc: 'Check expiry, refresh the auth URL, or submit a callback.',
           steps: [
             'Start with action=status to see every account token.',
             'To refresh: action=refresh gives the auth page, then action=finish with callback after scanning.',
-            'action=migrate moves legacy local accounts into official storage.',
           ],
         },
         example: { action: 'status' },
@@ -1112,7 +1126,6 @@ window.__ModuleLoader__.load({
           status: { zh: '查看令牌状态', en: 'Token status' },
           refresh: { zh: '获取授权地址', en: 'Get auth URL' },
           finish: { zh: '提交回调', en: 'Submit callback' },
-          migrate: { zh: '迁移旧账号', en: 'Migrate legacy accounts' },
         },
       },
       dnf_config: {
@@ -1173,7 +1186,7 @@ window.__ModuleLoader__.load({
     };
 
     /** 一个参数输入框。类型、必填、默认值与范围都来自工具注册时的 parameters。 */
-    function ParamField({ name, schema, value, onChange, required, t, lang, toolName, onPickZone, onPickRole }) {
+    function ParamField({ name, schema, value, onChange, required, t, lang, toolName, onPickZone, onPickRole, autoFilled }) {
       const labelInfo = PARAM_LABELS[name];
       const labelText = labelInfo ? (labelInfo[lang] ?? labelInfo.zh) : name;
       const label = h('span', { className: 'dsh-dnf-flabel' },
@@ -1247,7 +1260,8 @@ window.__ModuleLoader__.load({
             onClick: () => { if (typeof onPickZone === 'function') onPickZone(); },
           }, t('toolsPick')));
       }
-      return h('div', { className: 'dsh-dnf-field' }, label, meta, desc, control);
+      return h('div', { className: 'dsh-dnf-field' }, label, meta, desc, control,
+        autoFilled ? h('span', { className: 'dsh-dnf-fdesc' }, t('toolsRoleAutoFill')) : null);
     }
 
     /**
@@ -1298,6 +1312,11 @@ window.__ModuleLoader__.load({
       const properties = current?.parameters?.properties ?? {};
       const requiredList = Array.isArray(current?.parameters?.required) ? current.parameters.required : [];
       const fieldNames = Object.keys(properties);
+      // roleId 必填的工具：areaId / serverId / uin 由角色选择器自动带入，表单里不显示。
+      const roleIdRequired = requiredList.includes('roleId');
+      const visibleFields = roleIdRequired
+        ? fieldNames.filter((name) => !['areaId', 'serverId', 'uin'].includes(name))
+        : fieldNames;
       const meta = current === undefined ? undefined : TOOL_I18N[current.name];
       const metaText = meta ? (meta[lang] ?? meta.zh) : undefined;
       const write = meta?.write === true;
@@ -1509,11 +1528,11 @@ window.__ModuleLoader__.load({
 
               current === undefined
                 ? null
-                : (fieldNames.length === 0
+                : (visibleFields.length === 0
                   ? h('p', { className: 'dsh-dnf-hint' }, t('toolsNoParams'))
                   : h('div', { className: 'dsh-dnf-field' },
                     h('span', { className: 'dsh-dnf-stitle' }, t('toolsParams')),
-                    fieldNames.map((name) => h(ParamField, {
+                    visibleFields.map((name) => h(ParamField, {
                       key: name,
                       name,
                       toolName: current.name,
@@ -1525,6 +1544,7 @@ window.__ModuleLoader__.load({
                       onChange: (next) => setValues((prev) => ({ ...prev, [name]: next })),
                       onPickZone: () => setZoneOpen(true),
                       onPickRole: () => setRoleOpen(true),
+                      autoFilled: roleIdRequired && name === 'roleId',
                     })))),
 
               h('div', { className: 'dsh-dnf-actions' },
@@ -1573,6 +1593,8 @@ window.__ModuleLoader__.load({
       const [key, setKey] = useState('');
       // 手动输入态：默认收起，点「手动」才把输入框与保存/取消露出来。
       const [manual, setManual] = useState(false);
+      const [deviceDraft, setDeviceDraft] = useState(null);
+      const [deviceOpen, setDeviceOpen] = useState(false);
       const [busy, setBusy] = useState('');
       const [error, setError] = useState('');
       const [notice, setNotice] = useState('');
@@ -1659,6 +1681,43 @@ window.__ModuleLoader__.load({
         await load();
       });
 
+      const onDeviceOpen = () => {
+        setDeviceDraft({ ...(cfg?.device ?? {}) });
+        setDeviceOpen(true);
+        setError('');
+        setNotice('');
+      };
+
+      const onDeviceSave = () => run('device', async () => {
+        await post('config-device', { device: deviceDraft ?? {} });
+        if (!alive.current) return;
+        setDeviceOpen(false);
+        setNotice(t('secDeviceSaved'));
+        await load();
+      });
+
+      // 选一个空目录并把所有数据文件移过去；非空目录由 Host 侧拒绝。
+      const onPickDir = () => {
+        const input = document.createElement('input');
+        input.type = 'file';
+        input.setAttribute('webkitdirectory', '');
+        input.multiple = true;
+        input.addEventListener('change', () => {
+          const file = input.files && input.files[0];
+          if (file === undefined || file === null) return;
+          const target = pickLocalDir(file);
+          if (target === '') { setError(t('secMovePickFail')); return; }
+          if (typeof window !== 'undefined' && !window.confirm(t('secMoveConfirm', { dir: target }))) return;
+          run('move', async () => {
+            const value = await post('data-move', { target });
+            if (!alive.current) return;
+            setNotice(t('secMoveDone', { dir: value?.workDir ?? target }));
+            await load();
+          });
+        });
+        input.click();
+      };
+
       if (cfg === null) {
         return h('div', { className: 'dsh-dnf-section' },
           h('p', { className: 'dsh-dnf-hint' }, error || t('loading')));
@@ -1669,11 +1728,14 @@ window.__ModuleLoader__.load({
 
       return h('div', { className: 'dsh-dnf-section' },
         h('div', { className: 'dsh-dnf-sechead' },
-          h('h3', { className: 'dsh-dnf-title' }, t('secConfigTitle')),
-          h('p', { className: 'dsh-dnf-hint' }, t('secConfigDesc'))),
+          h('h3', { className: 'dsh-dnf-title' }, t('secConfigTitle'))),
 
         h(SectionRow, { title: t('secWorkDir'), desc: t('secWorkDirDesc') },
-          h('span', { className: 'dsh-dnf-meta dsh-dnf-code', title: cfg.workDir }, cfg.workDir)),
+          h('span', { className: 'dsh-dnf-meta dsh-dnf-code', title: cfg.workDir }, cfg.workDir),
+          h('button', {
+            type: 'button', className: 'dsh-dnf-btn',
+            disabled: busy !== '', onClick: onPickDir,
+          }, busy === 'move' ? t('secMoveBusy') : t('secWorkDirPick'))),
 
         // 密钥行：右上角一行「当前 xxx」，下方控件横向靠右。
         // 常规态是两个按钮；点「手动」换成整行长输入框 + 保存/取消。
@@ -1727,7 +1789,11 @@ window.__ModuleLoader__.load({
           }, games.map((game) => h('option', { key: game.gameId, value: game.gameId }, game.label)))),
 
         h(SectionRow, { title: t('secDevice'), desc: cfg.deviceNote },
-          h('span', { className: 'dsh-dnf-meta' }, t('secDeviceValue', { n: deviceCount }))),
+          h('span', { className: 'dsh-dnf-meta' }, t('secDeviceValue', { n: deviceCount })),
+          h('button', {
+            type: 'button', className: 'dsh-dnf-btn',
+            onClick: onDeviceOpen,
+          }, t('secDeviceConfig'))),
 
         h(SectionRow, { title: t('secReset'), desc: t('secResetDesc') },
           h('button', {
@@ -1735,6 +1801,34 @@ window.__ModuleLoader__.load({
             disabled: busy !== '',
             onClick: onReset,
           }, t('secReset'))),
+
+        deviceOpen
+          ? h(Modal, {
+            title: t('secDeviceTitle'),
+            onClose: () => setDeviceOpen(false),
+            t,
+          },
+            h('p', { className: 'dsh-dnf-hint' }, t('secDeviceDesc')),
+            h('div', { className: 'dsh-dnf-devicegrid' },
+              Object.keys(deviceDraft ?? {}).map((name) => h('div', { className: 'dsh-dnf-field', key: name },
+                h('span', { className: 'dsh-dnf-flabel' }, name),
+                h('input', {
+                  className: 'dsh-dnf-input-wide',
+                  value: deviceDraft[name] ?? '',
+                  disabled: busy === 'device',
+                  spellCheck: false,
+                  onChange: (event) => setDeviceDraft((prev) => ({ ...prev, [name]: event.target.value })),
+                })))),
+            h('div', { className: 'dsh-dnf-actions' },
+              h('button', {
+                type: 'button', className: 'dsh-dnf-btn', 'data-variant': 'primary',
+                disabled: busy === 'device', onClick: onDeviceSave,
+              }, busy === 'device' ? t('saving') : t('secSet')),
+              h('button', {
+                type: 'button', className: 'dsh-dnf-btn',
+                disabled: busy === 'device', onClick: () => setDeviceOpen(false),
+              }, t('cancel'))))
+          : null,
 
         error === '' ? null : h('p', { className: 'dsh-dnf-error' }, error),
         notice === '' ? null : h('p', { className: 'dsh-dnf-ok' }, notice));

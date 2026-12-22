@@ -6,7 +6,7 @@
 import { oauthUrl } from './lib/auth.js';
 import { workDir, loadServersCache, saveServersCache, loadRoles, saveRoles, clearCheckpoint } from './lib/store.js';
 import { listAccounts } from './lib/tokenstore.js';
-import { tokenStatus, tokenRefresh, tokenFinish, tokenMigrate, tokenRemove } from './lib/tokenops.js';
+import { tokenStatus, tokenRefresh, tokenFinish, tokenRemove } from './lib/tokenops.js';
 import { makeBridgeRoutes } from './lib/bridge.js';
 import { flattenServers, syncAccount, dedupeRoles } from './lib/roles.js';
 import { loadConfig } from './lib/config.js';
@@ -160,7 +160,8 @@ function explainRoleCard(card) {
 }
 
 export function apply(ctx, config) {
-  const work = dir(config);
+  // 数据目录搬迁后会原地改成新目录；工具与 bridge 都读这个变量，切换即时生效。
+  let work = dir(config);
 
   // 工具表：注册时留一份定义，设置页「工具测试」页签按名字调用。
   //
@@ -254,10 +255,9 @@ export function apply(ctx, config) {
     name: 'dnf_token',
     output: jsonOut,
     description:
-      '登录令牌管理。action=status 看每个账号的令牌有效期与存储后端；' +
+      '登录令牌管理。action=status 看每个账号的令牌有效期；' +
       'action=refresh 拿一个新的扫码授权地址（服务端没有续期接口，换令牌必须重新扫码）；' +
-      'action=finish 用扫码回调完成换令牌并覆盖旧记录；' +
-      'action=migrate 把本地文件里的旧账号搬进官方存储。' +
+      'action=finish 用扫码回调完成换令牌并覆盖旧记录。' +
       '插件页上的「更新令牌」按钮调的是同一套实现。',
     parameters: {
       type: 'object',
@@ -265,8 +265,8 @@ export function apply(ctx, config) {
       properties: {
         action: {
           type: 'string',
-          enum: ['status', 'refresh', 'finish', 'migrate'],
-          description: 'status 查看；refresh 取授权地址；finish 提交回调；migrate 迁移旧数据。',
+          enum: ['status', 'refresh', 'finish'],
+          description: 'status 查看；refresh 取授权地址；finish 提交回调。',
         },
         uin: text('refresh 时要更新的账号（省略表示新增或任意账号重新授权）。'),
         callback: text('finish 时粘扫码后浏览器跳转的完整地址。'),
@@ -278,8 +278,7 @@ export function apply(ctx, config) {
       if (action === 'status') return JSON.stringify(await tokenStatus(ctx, work));
       if (action === 'refresh') return JSON.stringify(await tokenRefresh(ctx, work, args.uin));
       if (action === 'finish') return JSON.stringify(await tokenFinish(ctx, work, args.callback));
-      if (action === 'migrate') return JSON.stringify(await tokenMigrate(ctx, work));
-      throw new Error('未知 action：' + action + '，只支持 status / refresh / finish / migrate。');
+      throw new Error('未知 action：' + action + '，只支持 status / refresh / finish。');
     },
   });
 
@@ -863,7 +862,10 @@ export function apply(ctx, config) {
         return [];
       }
     };
-    const routes = makeBridgeRoutes(ctx, work, { trustedHosts, listTools, runTool });
+    const routes = makeBridgeRoutes(ctx, () => work, {
+      trustedHosts, listTools, runTool,
+      setWork: (next) => { work = next; },
+    });
     for (const route of routes) {
       sctx.effect(() => sctx.get('webServer').register(route), 'dnf-helper: ' + route.path);
     }
