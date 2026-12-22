@@ -80,8 +80,99 @@ window.__ModuleLoader__.load({
       '.dsh-dnf-stitle{font-size:14px;line-height:20px;color:var(--dsw-alias-label-primary);}',
       '.dsh-dnf-sdesc{font-size:12px;line-height:18px;color:var(--dsw-alias-label-secondary);}',
       '.dsh-dnf-svalue{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:8px;flex:0 1 auto;max-width:58%;}',
+      // 密钥行：右上角一行「当前 xxx」，下方控件横向靠右；手动态把控件换成输入框 + 保存/取消。
+      '.dsh-dnf-srow-wide .dsh-dnf-slabel{flex:1 1 38%;}',
+      '.dsh-dnf-srow-wide .dsh-dnf-svalue{max-width:100%;flex:1 1 62%;justify-content:flex-end;}',
+      '.dsh-dnf-keycell{display:flex;flex-direction:column;align-items:flex-end;gap:8px;width:100%;}',
+      '.dsh-dnf-keynow{font-family:var(--dsw-font-family-mono, ui-monospace, monospace);font-size:12px;line-height:18px;color:var(--dsw-alias-label-secondary);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}',
+      '.dsh-dnf-keyform{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap;width:100%;}',
+      '.dsh-dnf-input-wide{font:inherit;font-size:12px;box-sizing:border-box;flex:1 1 160px;min-width:140px;height:30px;padding:4px 8px;border-radius:6px;border:1px solid var(--dsw-alias-border-l1);background:var(--dsw-alias-bg-base);color:var(--dsw-alias-label-primary);}',
       '.dsh-dnf-code{font-family:var(--dsw-font-family-mono, ui-monospace, monospace);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}',
       '.dsh-dnf-select{font:inherit;font-size:12px;padding:4px 8px;border-radius:6px;border:1px solid var(--dsw-alias-border-l1);background:var(--dsw-alias-bg-base);color:var(--dsw-alias-label-primary);}',
+      // 页签条：与宿主设置页的 tab 观感对齐，靠底色与下划线区分选中项。
+      '.dsh-dnf-tabs{display:flex;gap:4px;border-bottom:1px solid var(--dsw-alias-border-l2);margin:0 0 4px;}',
+      '.dsh-dnf-tab{font:inherit;font-size:13px;padding:8px 12px;cursor:pointer;border:none;background:none;color:var(--dsw-alias-label-secondary);border-bottom:2px solid transparent;margin-bottom:-1px;}',
+      '.dsh-dnf-tab:hover{color:var(--dsw-alias-label-primary);}',
+      '.dsh-dnf-tab[data-active="true"]{color:var(--dsw-alias-brand-primary);border-bottom-color:var(--dsw-alias-brand-primary);}',
+      // 工具测试：左列工具清单，右列参数与结果。
+      '.dsh-dnf-tools{display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap;container-type:inline-size;}',
+      '.dsh-dnf-toolist{display:flex;flex-direction:column;gap:2px;flex:0 0 300px;min-width:240px;max-width:340px;max-height:220px;overflow:auto;padding-right:2px;}',
+      '.dsh-dnf-toolitem{display:flex;flex-direction:column;gap:2px;font:inherit;font-size:13px;line-height:18px;text-align:left;padding:8px 10px;border-radius:6px;cursor:pointer;border:1px solid transparent;background:none;color:var(--dsw-alias-label-primary);white-space:normal;word-break:break-word;}',
+      '.dsh-dnf-toolitem:hover{background:var(--dsw-alias-bg-layer-2);}',
+      '.dsh-dnf-toolitem[data-active="true"]{border-color:var(--dsw-alias-brand-primary);background:var(--dsw-alias-bg-layer-2);}',
+      '.dsh-dnf-toolitem[data-active="true"] .dsh-dnf-toolname{color:var(--dsw-alias-brand-primary);}',
+      '.dsh-dnf-toolname{font-weight:600;color:inherit;}',
+      '.dsh-dnf-toolsub{font-size:11px;line-height:16px;color:var(--dsw-alias-label-secondary);}',
+      '.dsh-dnf-toolpane{display:flex;flex-direction:column;gap:10px;flex:1 1 360px;min-width:260px;}',
+      // 右栏被挤到下一行时，工具清单跟着铺满整行；高度保持 420px 不变。
+      '@container (max-width: 680px){',
+      '  .dsh-dnf-toolist{flex:1 1 100%;max-width:none;}',
+      '  .dsh-dnf-toolpane{min-width:0;}',
+      '}',
+      '.dsh-dnf-toolhead{display:flex;flex-direction:column;gap:4px;}',
+      '.dsh-dnf-tooltitle{font-size:14px;font-weight:600;margin:0;color:var(--dsw-alias-label-primary);}',
+      '.dsh-dnf-rawname{font-size:12px;color:var(--dsw-alias-label-secondary);margin:0;}',
+      '.dsh-dnf-rawcode{font-family:var(--dsw-font-family-mono, ui-monospace, monospace);font-size:12px;padding:1px 6px;border-radius:4px;background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-primary);}',
+      '.dsh-dnf-guide{display:flex;flex-direction:column;gap:4px;padding:8px 10px;border-radius:8px;border:1px solid var(--dsw-alias-border-l2);background:var(--dsw-alias-bg-layer-2);}',
+      '.dsh-dnf-guidehead{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;font:inherit;padding:0;border:none;background:none;color:var(--dsw-alias-label-primary);cursor:pointer;}',
+      '.dsh-dnf-guidetri{flex:0 0 auto;font-size:11px;color:var(--dsw-alias-label-secondary);}',
+      '.dsh-dnf-guidebody{display:flex;flex-direction:column;gap:8px;padding-top:6px;border-top:1px solid var(--dsw-alias-border-l2);}',
+      '.dsh-dnf-sechead-row{flex-direction:row;align-items:flex-start;justify-content:space-between;gap:12px;}',
+      '.dsh-dnf-sechead-text{display:flex;flex-direction:column;gap:4px;min-width:0;}',
+      '.dsh-dnf-sechead-row .dsh-dnf-btn{flex:0 0 auto;}',
+      '.dsh-dnf-req{color:var(--dsw-alias-state-error-primary);}',
+      '.dsh-dnf-field{display:flex;flex-direction:column;gap:2px;}',
+      '.dsh-dnf-flabel{font-size:12px;font-weight:500;color:var(--dsw-alias-label-primary);}',
+      '.dsh-dnf-fdesc{font-size:11px;color:var(--dsw-alias-label-secondary);}',
+      '.dsh-dnf-pre{font-family:var(--dsw-font-family-mono, ui-monospace, monospace);font-size:12px;line-height:1.5;margin:0;padding:10px 12px;border-radius:8px;border:1px solid var(--dsw-alias-border-l2);background:var(--dsw-alias-bg-layer-1);max-height:320px;overflow:auto;white-space:pre-wrap;word-break:break-word;}',
+      // 区服视图：三种排布共用一套行样式，右上角一个按钮循环切换。
+      '.dsh-dnf-zones{display:flex;flex-direction:column;gap:10px;}',
+      '.dsh-dnf-zbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}',
+      '.dsh-dnf-zmeta{color:var(--dsw-alias-label-secondary);font-size:12px;flex:1 1 auto;min-width:0;}',
+      '.dsh-dnf-zsearch{display:flex;align-items:center;gap:8px;flex:1 1 240px;min-width:180px;}',
+      '.dsh-dnf-zinput{font:inherit;font-size:12px;box-sizing:border-box;flex:1 1 auto;min-width:120px;height:30px;padding:4px 8px;border-radius:6px;border:1px solid var(--dsw-alias-border-l1);background:var(--dsw-alias-bg-base);color:var(--dsw-alias-label-primary);}',
+      '.dsh-dnf-zgroup{display:flex;flex-direction:column;gap:4px;}',
+      '.dsh-dnf-zgrouphead{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;}',
+      '.dsh-dnf-zgrouptitle{font-size:13px;font-weight:600;color:var(--dsw-alias-label-primary);margin:0;}',
+      '.dsh-dnf-zarealist{display:flex;flex-direction:column;gap:2px;}',
+      '.dsh-dnf-zarea{display:flex;flex-direction:column;gap:2px;border-radius:6px;}',
+      '.dsh-dnf-zareabtn{display:flex;align-items:center;gap:8px;width:100%;font:inherit;font-size:13px;line-height:20px;text-align:left;padding:6px 8px;border-radius:6px;cursor:pointer;border:1px solid transparent;background:none;color:var(--dsw-alias-label-primary);}',
+      '.dsh-dnf-zareabtn:hover{background:var(--dsw-alias-bg-layer-2);}',
+      '.dsh-dnf-zareabtn[data-open="true"]{background:var(--dsw-alias-bg-layer-2);border-color:var(--dsw-alias-border-l2);}',
+      '.dsh-dnf-zarrow{flex:0 0 12px;color:var(--dsw-alias-label-secondary);font-size:11px;}',
+      '.dsh-dnf-zareaname{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}',
+      '.dsh-dnf-zservers{display:flex;flex-wrap:wrap;gap:4px;padding:2px 0 6px 22px;}',
+      '.dsh-dnf-zchip{font-size:12px;line-height:18px;padding:1px 6px;border-radius:4px;border:1px solid var(--dsw-alias-border-l2);background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-secondary);white-space:nowrap;}',
+      '.dsh-dnf-zchip[data-hit="true"]{border-color:var(--dsw-alias-brand-primary);color:var(--dsw-alias-brand-primary);}',
+      '.dsh-dnf-zhit{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:1px;}',
+      '.dsh-dnf-ztag{flex:0 0 auto;font-size:11px;line-height:16px;padding:0 5px;border-radius:4px;border:1px solid var(--dsw-alias-border-l2);color:var(--dsw-alias-label-secondary);}',
+      // 参数行：输入框右侧的「选择」按钮，与输入框同一行不换行。
+      '.dsh-dnf-fieldrow{display:flex;align-items:center;gap:6px;}',
+      '.dsh-dnf-fieldrow .dsh-dnf-input{flex:1 1 auto;min-width:0;}',
+      '.dsh-dnf-fieldrow .dsh-dnf-btn{flex:0 0 auto;}',
+      // QQ 号组合框：输入 + 下拉候选，手动输入永远保留。
+      '.dsh-dnf-combo{position:relative;flex:1 1 auto;min-width:0;}',
+      '.dsh-dnf-combomenu{position:absolute;left:0;right:0;top:100%;z-index:40;margin-top:2px;max-height:220px;overflow:auto;border-radius:6px;border:1px solid var(--dsw-alias-border-l2);background:var(--dsw-alias-bg-base);box-shadow:0 8px 24px rgba(0,0,0,.18);}',
+      '.dsh-dnf-comboitem{display:flex;align-items:center;gap:6px;width:100%;font:inherit;font-size:12px;line-height:18px;text-align:left;padding:5px 8px;border:none;background:none;color:var(--dsw-alias-label-primary);cursor:pointer;}',
+      '.dsh-dnf-comboitem:hover,.dsh-dnf-comboitem[data-active="true"]{background:var(--dsw-alias-bg-layer-2);}',
+      '.dsh-dnf-combohint{font-size:11px;line-height:16px;padding:5px 8px;color:var(--dsw-alias-label-secondary);}',
+      // 悬浮窗：区服选择器与角色选择器共用，嵌套时 layer=2 盖在上面。
+      '.dsh-dnf-modal-backdrop{position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(0,0,0,.45);}',
+      '.dsh-dnf-modal{display:flex;flex-direction:column;gap:10px;width:min(760px,100%);max-height:80vh;overflow:auto;padding:16px;border-radius:10px;border:1px solid var(--dsw-alias-border-l2);background:var(--dsw-alias-bg-base);box-shadow:0 12px 32px rgba(0,0,0,.28);}',
+      '.dsh-dnf-modalhead{display:flex;align-items:center;justify-content:space-between;gap:10px;}',
+      '.dsh-dnf-modaltitle{font-size:14px;font-weight:600;margin:0;color:var(--dsw-alias-label-primary);}',
+      '.dsh-dnf-modalclose{font-size:18px;line-height:20px;width:24px;height:24px;padding:0;border:none;background:none;color:var(--dsw-alias-label-secondary);cursor:pointer;}',
+      '.dsh-dnf-zarearow{display:flex;align-items:center;gap:6px;}',
+      '.dsh-dnf-zarearow .dsh-dnf-zareabtn{flex:1 1 auto;min-width:0;}',
+      '.dsh-dnf-zpickbtn{flex:0 0 auto;font:inherit;font-size:12px;padding:2px 8px;border-radius:5px;border:1px solid var(--dsw-alias-border-l2);background:var(--dsw-alias-bg-base);color:var(--dsw-alias-brand-primary);cursor:pointer;}',
+      '.dsh-dnf-zchipbtn{display:inline-flex;align-items:center;gap:5px;font:inherit;cursor:pointer;}',
+      '.dsh-dnf-zpicktag{font-size:11px;color:var(--dsw-alias-brand-primary);}',
+      // 角色选择器：筛选区 + 可滚动列表 + 加载更多。
+      '.dsh-dnf-rolefilters{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px;padding:10px;border-radius:8px;border:1px solid var(--dsw-alias-border-l2);background:var(--dsw-alias-bg-layer-1);}',
+      '.dsh-dnf-rolelist{display:flex;flex-direction:column;gap:4px;max-height:320px;overflow:auto;}',
+      '.dsh-dnf-roleitem{display:flex;flex-direction:column;gap:2px;width:100%;font:inherit;font-size:12px;line-height:18px;text-align:left;padding:7px 9px;border-radius:6px;border:1px solid var(--dsw-alias-border-l2);background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-primary);cursor:pointer;}',
+      '.dsh-dnf-roleitem:hover{border-color:var(--dsw-alias-brand-primary);}',
+      '.dsh-dnf-rolemeta{font-size:11px;color:var(--dsw-alias-label-secondary);}',
     ].join('\n');
 
     // 样式表只挂一次。bundle 页和 row 页可能同时挂两个卡片，谁卸载谁删会
@@ -128,14 +219,15 @@ window.__ModuleLoader__.load({
         secWorkDirDesc: '角色快照、服务器缓存与 config.json 都在这里。',
         secKey: 'XXTEA 密钥',
         secKeyDesc: '客户端升级后会变，变了以后所有请求都会报「响应无法解密」。',
-        secKeyDefault: '内置默认值',
-        secKeyCustom: '已自定义',
+        secKeyCurrent: '当前 {key}',
         secKeyPlaceholder: '16 位十六进制',
+        saving: '保存中…',
         secSet: '保存',
+        secManual: '手动',
         secExtract: '从 APK 提取',
         secExtracting: '正在提取…',
-        secExtractDesc: '选一个已登录账号验证候选密钥，第一个能解开响应的就是真密钥。',
-        secApkPlaceholder: 'DNF 助手 APK 的完整路径',
+        secExtractDone: '已从 APK 提取并验证，密钥已更新。',
+        secKeyInvalid: '密钥需要是 16 位十六进制，例如 502ccc35a0e27a28。',
         secGame: '默认游戏',
         secGameDesc: '端游侧已实现；手游侧接口尚未验证，切过去后角色相关工具会明确报错。',
         secDevice: '设备指纹',
@@ -144,6 +236,84 @@ window.__ModuleLoader__.load({
         secResetDesc: '密钥回内置值、游戏回端游、设备指纹回内置指纹。',
         secSaved: '已保存。',
         secResetDone: '已恢复默认。',
+        secApkPickFail: '浏览器没给出 APK 的本地路径（只有桌面端能给）。请确认 APK 在本机后重试，或点「手动」直接输入密钥。',
+        tabConfig: '配置',
+        tabTools: '工具测试',
+        toolsTitle: '工具测试',
+        toolsDesc: '直接调用本插件注册的工具，与 agent 调用的是同一份实现。参数按工具的 schema 生成，留空就用默认值。',
+        toolsLoading: '正在读取工具列表…',
+        toolsPick: '选一个工具',
+        toolsParams: '参数',
+        toolsNoParams: '这个工具没有参数，直接运行。',
+        toolsRun: '运行',
+        toolsRunning: '运行中…',
+        toolsResult: '结果',
+        toolsReload: '重新读取工具列表',
+        toolsFailed: '运行失败',
+        toolsRequired: '必填',
+        toolsOptional: '可选',
+        toolsType: '类型',
+        toolsDefault: '默认',
+        toolsRange: '范围',
+        toolsTrue: '是',
+        toolsFalse: '否',
+        toolsGuideTitle: '如何调试',
+        toolsGuide1: '左侧选一个工具，右侧显示它的用途、原始工具名与参数。',
+        toolsGuide2: '带 * 的是必填项；留空的参数不会发送，工具会使用自己的默认值。',
+        toolsGuide3: '角色类工具点「选择角色」列出角色供选，或点「填入最近角色」快速回填，也可从 dnf_roles 的返回里复制。',
+        toolsGuide4: '点「运行」调用的是宿主注册的同一份实现，结果显示在下方；带「写操作」标记的工具会真实修改数据。',
+        toolsSteps: '调试步骤',
+        toolsRawName: '工具名',
+        toolsWrite: '写操作',
+        toolsFillRole: '填入最近角色',
+        toolsFillRoleFail: '本地还没有角色数据，先运行 dnf_sync_roles。',
+        toolsFillExample: '填入示例参数',
+        toolsClear: '清空参数',
+        toolsRequiredMissing: '还缺必填参数：{names}',
+        toolsBadJson: '参数 {name} 需要 JSON，实际：{value}',
+        toolsBadNumber: '参数 {name} 需要数字，实际：{value}',
+        // 参数辅助输入：区服选择器 / QQ 下拉 / 角色选择器。
+        toolsPick: '选择',
+        toolsPickZone: '选择区服',
+        toolsPickZoneTitle: '选择区服',
+        toolsPickAreaTitle: '选择此大区',
+        toolsPickClose: '关闭',
+        toolsPickRole: '选择角色',
+        toolsPickRoleTitle: '选择角色',
+        toolsRoleFilter: '筛选条件',
+        toolsRoleFetch: '获取角色',
+        toolsRoleFetching: '获取中…',
+        toolsRoleLoadMore: '加载更多',
+        toolsRoleCount: '已显示 {shown} / 共 {total} 个角色',
+        toolsRoleEmpty: '没有匹配的角色。',
+        toolsRoleNoFilter: '当前没有可用的筛选条件，先填下面几项再点「获取角色」。',
+        toolsAccountLoading: '读取已登录账号…',
+        toolsAccountEmpty: '还没有登录任何账号，可手动输入 QQ 号。',
+        toolsAccountNoMatch: '没有匹配的已登录 QQ，将按手输值使用。',
+        toolsAccountExpired: '已过期',
+        toolsAccountError: '读取账号失败：{msg}',
+        // 区服视图：三个页签共用一套文案，视图名与按钮文案保持一致。
+        tabZones: '区服视图',
+        viewIsp: '电信 / 网通',
+        viewAll: '全部大区',
+        viewCross: '跨区',
+        viewNext: '切到{name}',
+        viewRefresh: '刷新清单',
+        viewLoading: '正在读取区服清单…',
+        viewEmpty: '本地还没有服务器清单。在对话里跑一次 dnf_servers，或点上面的「刷新清单」。',
+        viewMeta: '{areas} 个大区 · {servers} 台服务器 · 缓存于 {at}',
+        viewMetaNoDate: '{areas} 个大区 · {servers} 台服务器',
+        viewCount: '{n} 台',
+        viewSearch: '搜索大区或服务器，回车跳到第一条',
+        viewSearchBtn: '跳转',
+        viewRefreshing: '刷新中…',
+        viewSearchEmpty: '没找到匹配「{q}」的大区或服务器。',
+        viewSearchHit: '已跳到 {name}',
+        viewUnknownIsp: '未分类',
+        viewIspTelecom: '电信',
+        viewIspUnicom: '网通',
+        viewUncategorized: '未收录到跨区',
+        viewWarn: '清单与本地归属表有出入：{list}',
       },
       en: {
         title: 'Login tokens',
@@ -173,14 +343,15 @@ window.__ModuleLoader__.load({
         secWorkDirDesc: 'Role snapshots, the server cache and config.json live here.',
         secKey: 'XXTEA key',
         secKeyDesc: 'Changes with client updates; once it does, every request reports an undecryptable response.',
-        secKeyDefault: 'Built-in default',
-        secKeyCustom: 'Customised',
+        secKeyCurrent: 'current {key}',
         secKeyPlaceholder: '16 hex digits',
+        saving: 'Saving…',
         secSet: 'Save',
+        secManual: 'Manual',
         secExtract: 'Extract from APK',
         secExtracting: 'Extracting…',
-        secExtractDesc: 'Uses a signed-in account to verify candidates; the first that decrypts a response is the real key.',
-        secApkPlaceholder: 'Full path to the DNF helper APK',
+        secExtractDone: 'Extracted from the APK and verified; the key is updated.',
+        secKeyInvalid: 'The key must be 16 hex digits, e.g. 502ccc35a0e27a28.',
         secGame: 'Default game',
         secGameDesc: 'The PC client is implemented; the mobile API is unverified, so role tools report an explicit error after switching.',
         secDevice: 'Device fingerprint',
@@ -189,6 +360,82 @@ window.__ModuleLoader__.load({
         secResetDesc: 'Resets the key, the game and the device fingerprint to their built-in values.',
         secSaved: 'Saved.',
         secResetDone: 'Defaults restored.',
+        secApkPickFail: 'The browser did not expose the APK path (only the desktop app can). Make sure the APK is on this machine, or use Manual to type the key.',
+        tabConfig: 'Configuration',
+        tabTools: 'Tool tester',
+        toolsTitle: 'Tool tester',
+        toolsDesc: 'Calls the tools this plugin registered, the same implementation the agent uses. Fields come from each tool schema; leave one empty to use its default.',
+        toolsLoading: 'Reading the tool list…',
+        toolsPick: 'Pick a tool',
+        toolsParams: 'Parameters',
+        toolsNoParams: 'This tool takes no parameters; just run it.',
+        toolsRun: 'Run',
+        toolsRunning: 'Running…',
+        toolsResult: 'Result',
+        toolsReload: 'Reload the tool list',
+        toolsFailed: 'Run failed',
+        toolsRequired: 'required',
+        toolsOptional: 'optional',
+        toolsType: 'type',
+        toolsDefault: 'default',
+        toolsRange: 'range',
+        toolsTrue: 'Yes',
+        toolsFalse: 'No',
+        toolsGuideTitle: 'How to debug',
+        toolsGuide1: 'Pick a tool on the left; the right pane shows its purpose, raw tool name and parameters.',
+        toolsGuide2: 'Fields marked * are required; empty fields are not sent, so the tool uses its own default.',
+        toolsGuide3: 'For role tools click “Pick role” to list roles, “Fill latest role” for a quick fill, or copy them from a dnf_roles result.',
+        toolsGuide4: 'Run calls the same implementation the host registered and shows the result below; tools marked “write” really change data.',
+        toolsSteps: 'Steps',
+        toolsRawName: 'Tool name',
+        toolsWrite: 'write',
+        toolsFillRole: 'Fill latest role',
+        toolsFillRoleFail: 'No role snapshot yet; run dnf_sync_roles first.',
+        toolsFillExample: 'Fill example',
+        toolsClear: 'Clear',
+        toolsRequiredMissing: 'Missing required parameters: {names}',
+        toolsBadJson: 'Parameter {name} needs JSON, got: {value}',
+        toolsBadNumber: 'Parameter {name} needs a number, got: {value}',
+        toolsPick: 'Select',
+        toolsPickZone: 'Pick server',
+        toolsPickZoneTitle: 'Pick a server',
+        toolsPickAreaTitle: 'Select this area',
+        toolsPickClose: 'Close',
+        toolsPickRole: 'Pick role',
+        toolsPickRoleTitle: 'Pick a role',
+        toolsRoleFilter: 'Filters',
+        toolsRoleFetch: 'Load roles',
+        toolsRoleFetching: 'Loading…',
+        toolsRoleLoadMore: 'Load more',
+        toolsRoleCount: 'Showing {shown} / {total} roles',
+        toolsRoleEmpty: 'No matching roles.',
+        toolsRoleNoFilter: 'No filter yet; fill the fields below and click “Load roles”.',
+        toolsAccountLoading: 'Reading signed-in accounts…',
+        toolsAccountEmpty: 'No account signed in; you can still type a QQ number.',
+        toolsAccountNoMatch: 'No signed-in account matches; the typed value will be used.',
+        toolsAccountExpired: 'Expired',
+        toolsAccountError: 'Failed to read accounts: {msg}',
+        tabZones: 'Servers',
+        viewIsp: 'Telecom / Unicom',
+        viewAll: 'All areas',
+        viewCross: 'Cross-server',
+        viewNext: 'Switch to {name}',
+        viewRefresh: 'Refresh list',
+        viewLoading: 'Reading the server list…',
+        viewEmpty: 'No server list cached yet. Run dnf_servers once in the chat, or click “Refresh list”.',
+        viewMeta: '{areas} areas · {servers} servers · cached {at}',
+        viewMetaNoDate: '{areas} areas · {servers} servers',
+        viewCount: '{n} servers',
+        viewSearch: 'Search an area or server, Enter jumps to the first hit',
+        viewSearchBtn: 'Jump',
+        viewRefreshing: 'Refreshing…',
+        viewSearchEmpty: 'Nothing matches “{q}”.',
+        viewSearchHit: 'Jumped to {name}',
+        viewUnknownIsp: 'Unclassified',
+        viewIspTelecom: 'Telecom',
+        viewIspUnicom: 'Unicom',
+        viewUncategorized: 'Not in the cross-server table',
+        viewWarn: 'The list disagrees with the local mapping: {list}',
       },
     };
 
@@ -239,7 +486,8 @@ window.__ModuleLoader__.load({
     //#endregion
 
     const formatDate = (value) => {
-      if (typeof value !== 'number' || value === 0) return '';
+      // Date.parse 失败会给 NaN，typeof 仍是 number，所以要显式挡掉非有限值。
+      if (typeof value !== 'number' || !Number.isFinite(value) || value === 0) return '';
       try {
         return new Date(value).toLocaleString();
       } catch {
@@ -424,13 +672,891 @@ window.__ModuleLoader__.load({
         notice === '' ? null : h('p', { className: 'dsh-dnf-ok' }, notice));
     }
 
-    /** 一行「标题 + 说明 + 右侧控件」。设置页分区用它铺所有配置项。 */
-    function SectionRow({ title, desc, children }) {
-      return h('div', { className: 'dsh-dnf-srow' },
+    /**
+     * 一行「标题 + 说明 + 右侧控件」。设置页分区用它铺所有配置项。
+     * wide 为 true 时右侧控件区不再限宽，可以撑满剩余宽度（密钥行用）。
+     */
+    function SectionRow({ title, desc, children, wide }) {
+      return h('div', { className: 'dsh-dnf-srow' + (wide ? ' dsh-dnf-srow-wide' : '') },
         h('div', { className: 'dsh-dnf-slabel' },
           h('span', { className: 'dsh-dnf-stitle' }, title),
           desc === undefined || desc === '' ? null : h('span', { className: 'dsh-dnf-sdesc' }, desc)),
         h('div', { className: 'dsh-dnf-svalue' }, children));
+    }
+
+    /**
+     * 选一个本地文件，拿到它的绝对路径。
+     *
+     * 浏览器出于安全不给 file 控件的真实路径，只有桌面端 preload 暴露的
+     * __DSH_HOST_PATHS__.pathFor 能换出来。拿不到就返回空串，调用方提示用户手填。
+     */
+    function pickLocalPath(file) {
+      try {
+        const bridge = typeof window === 'undefined' ? undefined : window.__DSH_HOST_PATHS__;
+        const value = bridge?.pathFor?.(file);
+        return typeof value === 'string' ? value : '';
+      } catch {
+        return '';
+      }
+    }
+
+    // 工具在界面上的本地化名称、说明与调试引导；Host 侧 description 是给模型看的，
+    // 这里只影响设置页的展示。未收录的工具退回显示原始名与 Host 描述。
+    const TOOL_I18N = {
+      dnf_login_start: {
+        zh: {
+          title: '开始扫码登录',
+          desc: '生成 QQ 扫码授权页链接，配合 dnf_login_finish 完成登录。',
+          steps: [
+            '直接点击「运行」，结果里会返回 url。',
+            '在浏览器打开 url，用要登录的 QQ 扫码并确认授权。',
+            '复制跳转后的整段地址（auth://tauth.qq.com/#access_token=...），填到 dnf_login_finish 的 callback。',
+          ],
+        },
+        en: {
+          title: 'Start QR login',
+          desc: 'Creates the QQ authorisation URL used by dnf_login_finish.',
+          steps: [
+            'Click Run; the result contains url.',
+            'Open url in a browser and scan with QQ.',
+            'Copy the whole redirected URL (auth://tauth.qq.com/#access_token=...) into dnf_login_finish callback.',
+          ],
+        },
+        example: {},
+      },
+      dnf_login_finish: {
+        zh: {
+          title: '完成扫码登录',
+          desc: '用扫码回调地址里的票据换取并保存登录态。',
+          steps: [
+            '先在 dnf_login_start 拿到 url 并完成扫码。',
+            '把跳转后的整段地址粘到 callback。',
+            '点击运行，成功后账号会出现在 dnf_accounts。',
+          ],
+        },
+        en: {
+          title: 'Finish QR login',
+          desc: 'Exchanges the QR callback ticket for a saved login.',
+          steps: [
+            'Get url from dnf_login_start and scan the QR code first.',
+            'Paste the whole redirected URL into callback.',
+            'Run; the account then shows up in dnf_accounts.',
+          ],
+        },
+        example: { callback: 'auth://tauth.qq.com/#access_token=...' },
+        write: true,
+      },
+      dnf_accounts: {
+        zh: {
+          title: '账号列表 / 删除账号',
+          desc: '列出已保存的登录态；action=remove 时删除指定账号。',
+          steps: [
+            'action 选 list 或留空，直接运行即可看到所有账号。',
+            '要删除账号：action 选 remove，uin 填对应 QQ 号或 userId。',
+          ],
+        },
+        en: {
+          title: 'List / remove accounts',
+          desc: 'Lists saved logins; action=remove deletes one account.',
+          steps: [
+            'Choose action=list (or leave it empty) and run to see every account.',
+            'To delete one: action=remove and fill uin with its QQ number or userId.',
+          ],
+        },
+        example: { action: 'list' },
+        write: true,
+      },
+      dnf_token: {
+        zh: {
+          title: '登录令牌管理',
+          desc: '查看有效期、刷新授权地址、提交回调、迁移旧账号。',
+          steps: [
+            '先选 action=status 看每个账号的令牌状态。',
+            '需要换令牌：action=refresh 拿授权页，扫码后用 action=finish 填 callback。',
+            'action=migrate 把旧本地账号搬进官方存储。',
+          ],
+        },
+        en: {
+          title: 'Token management',
+          desc: 'Check expiry, refresh the auth URL, submit a callback or migrate legacy accounts.',
+          steps: [
+            'Start with action=status to see every account token.',
+            'To refresh: action=refresh gives the auth page, then action=finish with callback after scanning.',
+            'action=migrate moves legacy local accounts into official storage.',
+          ],
+        },
+        example: { action: 'status' },
+        write: true,
+      },
+      dnf_config: {
+        zh: {
+          title: '插件配置',
+          desc: '查看或修改 XXTEA 密钥、设备指纹、默认游戏。',
+          steps: [
+            '先用 action=get 查看当前配置。',
+            '换密钥用 action=set-key（16 位十六进制）或 grab-key（填 apkPath）。',
+            'set-game 的 gameId：10014 端游、20014 手游；reset 恢复默认。',
+          ],
+        },
+        en: {
+          title: 'Plugin configuration',
+          desc: 'View or change the XXTEA key, device fingerprint and default game.',
+          steps: [
+            'Start with action=get to view the current configuration.',
+            'Use action=set-key (16 hex digits) or grab-key (fill apkPath) to change the key.',
+            'set-game gameId: 10014 PC client, 20014 mobile; reset restores defaults.',
+          ],
+        },
+        example: { action: 'get' },
+        write: true,
+      },
+      dnf_servers: {
+        zh: {
+          title: '服务器清单',
+          desc: '拉取全部大区与服务器清单，默认缓存 7 天。',
+          steps: [
+            '需要先登录至少一个账号。',
+            '直接运行即可（默认用缓存）；refresh 选 true 强制重新拉取。',
+          ],
+        },
+        en: {
+          title: 'Server list',
+          desc: 'Fetches every area and server; cached for 7 days.',
+          steps: [
+            'Requires at least one signed-in account.',
+            'Just run (cache is used by default); set refresh=true to fetch again.',
+          ],
+        },
+        example: {},
+      },
+      dnf_sync_roles: {
+        zh: {
+          title: '同步角色列表',
+          desc: '遍历服务器拉取角色并落盘，供 dnf_roles 查询。',
+          steps: [
+            '需要先登录账号并拿到服务器清单。',
+            '一般直接运行即可，可设 concurrency（1-12，默认 6）。',
+            '中途中断后再次运行会续跑；reset 选 true 才从头开始。',
+          ],
+        },
+        en: {
+          title: 'Sync roles',
+          desc: 'Walks servers, fetches roles and saves them for dnf_roles.',
+          steps: [
+            'Requires a signed-in account and the server list.',
+            'Usually just run; concurrency ranges 1-12 and defaults to 6.',
+            'An interrupted run resumes next time; set reset=true to start over.',
+          ],
+        },
+        example: { concurrency: 6 },
+        write: true,
+      },
+      dnf_roles: {
+        zh: {
+          title: '查询角色',
+          desc: '从已抓到的角色快照里按条件筛选。',
+          steps: [
+            '先运行一次 dnf_sync_roles 才会有数据。',
+            '所有条件都可留空；limit 控制返回条数（默认 200）。',
+            '返回里的 roleId / areaId / serverId 可直接用于后续角色工具。',
+          ],
+        },
+        en: {
+          title: 'Query roles',
+          desc: 'Filters the saved role snapshot.',
+          steps: [
+            'Run dnf_sync_roles once first, otherwise there is no data.',
+            'Every filter is optional; limit controls the row count (default 200).',
+            'roleId / areaId / serverId in the result feed the other role tools.',
+          ],
+        },
+        example: { limit: 20 },
+      },
+      dnf_role_detail: {
+        zh: {
+          title: '角色详情',
+          desc: '查单个角色的完整信息：战力、公会、觉醒、游戏年龄、在线状态等。',
+          steps: [
+            '先点「填入最近角色」自动填 roleId / areaId / serverId，或从 dnf_roles 的返回里复制。',
+            'includeCard 选 true 可附带角色卡。',
+            '三个 ID 必须配套，否则会报查不到角色。',
+          ],
+        },
+        en: {
+          title: 'Role detail',
+          desc: 'Full info for one role: power, guild, awakening, age, online state, etc.',
+          steps: [
+            'Click “Fill latest role” to fill roleId / areaId / serverId, or copy them from a dnf_roles result.',
+            'Set includeCard=true to also return the role card.',
+            'The three IDs must belong together, otherwise the role is not found.',
+          ],
+        },
+        example: {},
+        roleFill: true,
+      },
+      dnf_role_overview: {
+        zh: {
+          title: '角色总览',
+          desc: '一次取回账号下的主要角色总览（跨服），含战力；比全量遍历快，但只覆盖部分服务器。',
+          steps: [
+            '需要先登录账号。',
+            '可直接运行；sort 可选 level / fight / name，limit 默认 100。',
+          ],
+        },
+        en: {
+          title: 'Role overview',
+          desc: 'One call returns the main roles across servers with power; faster than a full sync but covers only some servers.',
+          steps: [
+            'Requires a signed-in account.',
+            'Just run; sort accepts level / fight / name, limit defaults to 100.',
+          ],
+        },
+        example: { limit: 20 },
+      },
+      dnf_role_equipment: {
+        zh: {
+          title: '装备与装扮',
+          desc: '查角色的 14 件实装与 19 件装扮，含品质、增幅、锻造、徽章。',
+          steps: [
+            '先点「填入最近角色」自动填三个 ID，或从 dnf_roles 复制。',
+            'includeDress 选 true 可同时返回 19 件装扮。',
+          ],
+        },
+        en: {
+          title: 'Equipment & costume',
+          desc: '14 equipped items and 19 costume pieces, with quality, amplification, refinement and emblems.',
+          steps: [
+            'Click “Fill latest role” to fill the three IDs, or copy them from dnf_roles.',
+            'Set includeDress=true to also return the 19 costume pieces.',
+          ],
+        },
+        example: {},
+        roleFill: true,
+      },
+      dnf_role_stats: {
+        zh: {
+          title: '战力与名望',
+          desc: '查战力值、名望阶段与差距、排名、名望阶梯，以及成就、荣誉、誓约、徽章。',
+          steps: [
+            '先点「填入最近角色」自动填三个 ID，或从 dnf_roles 复制。',
+            'only 可选 core / simple / oath 只看一块，留空返回全部。',
+          ],
+        },
+        en: {
+          title: 'Power & renown',
+          desc: 'Power, renown stage and gap, ranking, stage table, plus achievements, honours, oath and badges.',
+          steps: [
+            'Click “Fill latest role” to fill the three IDs, or copy them from dnf_roles.',
+            'only accepts core / simple / oath; leave it empty for everything.',
+          ],
+        },
+        example: {},
+        roleFill: true,
+      },
+      dnf_role_assets: {
+        zh: {
+          title: '资产与进度',
+          desc: '查金币、点券、临期道具、团本通关记录与冒险团卡片。',
+          steps: [
+            '先点「填入最近角色」自动填三个 ID，或从 dnf_roles 复制。',
+            'only 可选 money / raid / team 只看一块，留空返回全部。',
+          ],
+        },
+        en: {
+          title: 'Assets & progress',
+          desc: 'Gold, coupons, expiring items, raid clears and adventure-team cards.',
+          steps: [
+            'Click “Fill latest role” to fill the three IDs, or copy them from dnf_roles.',
+            'only accepts money / raid / team; leave it empty for everything.',
+          ],
+        },
+        example: {},
+        roleFill: true,
+      },
+      dnf_account_info: {
+        zh: {
+          title: '账号信息',
+          desc: '查登录设备记录、头像历史，以及助手侧登记的角色列表。',
+          steps: [
+            '需要先登录账号。',
+            'only 可选 devices / avatars / roles；roles 需要本地已有角色快照。',
+          ],
+        },
+        en: {
+          title: 'Account info',
+          desc: 'Login devices, avatar history and the role list registered on the helper side.',
+          steps: [
+            'Requires a signed-in account.',
+            'only accepts devices / avatars / roles; roles needs a local role snapshot.',
+          ],
+        },
+        example: { only: 'devices' },
+      },
+      dnf_sign_in: {
+        zh: {
+          title: '当天签到',
+          desc: '对指定角色执行当天签到（真实操作，不可撤销）。',
+          steps: [
+            '先点「填入最近角色」自动填三个 ID，或从 dnf_roles 复制。',
+            '直接运行即可；已签过会返回 already:true，重复调用安全。',
+          ],
+        },
+        en: {
+          title: 'Sign in today',
+          desc: 'Signs the given role in for today (real, irreversible).',
+          steps: [
+            'Click “Fill latest role” to fill the three IDs, or copy them from dnf_roles.',
+            'Just run; an existing sign-in returns already:true, so repeats are safe.',
+          ],
+        },
+        example: {},
+        roleFill: true,
+        write: true,
+      },
+      dnf_claim_gift: {
+        zh: {
+          title: '领取礼包',
+          desc: '领周/月签到礼包（真实操作，不可撤销）。',
+          steps: [
+            '先点「填入最近角色」自动填三个 ID，或从 dnf_roles 复制。',
+            'type 选 0 当日签到型、1 周/月礼包型（默认 1）。',
+            '提示操作太频繁时等 60~90 秒再试。',
+          ],
+        },
+        en: {
+          title: 'Claim gift',
+          desc: 'Claims the weekly/monthly sign-in gift (real, irreversible).',
+          steps: [
+            'Click “Fill latest role” to fill the three IDs, or copy them from dnf_roles.',
+            'type 0 = daily sign-in, 1 = weekly/monthly gift (default 1).',
+            'If it reports “too frequent”, wait 60-90 seconds and try again.',
+          ],
+        },
+        example: { type: 1 },
+        roleFill: true,
+        write: true,
+      },
+    };
+
+    const PARAM_LABELS = {
+      action: { zh: '动作', en: 'Action' },
+      uin: { zh: '账号（QQ 号）', en: 'Account (QQ)' },
+      callback: { zh: '回调地址', en: 'Callback URL' },
+      key: { zh: 'XXTEA 密钥', en: 'XXTEA key' },
+      apkPath: { zh: 'APK 路径', en: 'APK path' },
+      device: { zh: '设备指纹', en: 'Device fingerprint' },
+      gameId: { zh: '默认游戏', en: 'Default game' },
+      refresh: { zh: '强制刷新', en: 'Force refresh' },
+      reset: { zh: '重置断点', en: 'Reset checkpoint' },
+      concurrency: { zh: '并发数', en: 'Concurrency' },
+      area: { zh: '大区名', en: 'Area name' },
+      server: { zh: '服务器名', en: 'Server name' },
+      minLevel: { zh: '最低等级', en: 'Min level' },
+      maxLevel: { zh: '最高等级', en: 'Max level' },
+      job: { zh: '职业关键字', en: 'Job keyword' },
+      limit: { zh: '返回条数上限', en: 'Result limit' },
+      sort: { zh: '排序方式', en: 'Sort by' },
+      summary: { zh: '只看统计', en: 'Summary only' },
+      cross: { zh: '跨区', en: 'Cross-server' },
+      offset: { zh: '偏移量', en: 'Offset' },
+      roleId: { zh: '角色 ID', en: 'Role ID' },
+      areaId: { zh: '大区 ID', en: 'Area ID' },
+      serverId: { zh: '服务器 ID', en: 'Server ID' },
+      includeCard: { zh: '附带角色卡', en: 'Include role card' },
+      includeDress: { zh: '附带装扮', en: 'Include costume' },
+      only: { zh: '只看哪一块', en: 'Section' },
+      type: { zh: '礼包类型', en: 'Gift type' },
+    };
+
+    // 英文界面下的参数说明；中文直接使用 Host 注册时给的 description。
+    const PARAM_EN_DESC = {
+      action: 'What to do; choose one of the options below.',
+      uin: 'QQ number; leave empty to use the first signed-in account.',
+      callback: 'The full redirected URL (including #access_token=...), or just the hash part.',
+      key: '16 hex digits.',
+      apkPath: 'Full path to the DNF helper APK.',
+      device: 'Fields to override, as a JSON object; only include the keys you want to change.',
+      gameId: '10014 = PC client, 20014 = mobile.',
+      refresh: 'true ignores the cache and fetches again.',
+      reset: 'true clears the checkpoint and starts over.',
+      concurrency: 'Number of parallel requests, 1-12; default 6.',
+      area: 'Fuzzy match on the area name, e.g. 广东.',
+      server: 'Fuzzy match on the server name, e.g. 广东一区.',
+      minLevel: 'Only roles at or above this level.',
+      maxLevel: 'Only roles at or below this level.',
+      job: 'Substring match on the job name, e.g. 剑魂.',
+      limit: 'Maximum number of rows to return.',
+      sort: 'How to order the result.',
+      summary: 'true returns only the counts, not the rows.',
+      cross: 'Cross-server group, e.g. 跨一 or 跨三A; see lib/zones.js.',
+      offset: 'Skip this many rows before returning; use with limit to page.',
+      roleId: 'Role ID; pick one with “Pick role”, copy from dnf_roles, or use “Fill latest role”.',
+      areaId: 'Area ID matching roleId.',
+      serverId: 'Server ID matching roleId.',
+      includeCard: 'true also returns the role card (icon and tabs).',
+      includeDress: 'true also returns the 19 costume pieces.',
+      only: 'Limit the result to one section; leave empty for everything.',
+      type: '0 = daily sign-in, 1 = weekly/monthly gift; default 1.',
+    };
+
+    // 枚举值的本地化显示；未收录的枚举值原样显示。
+    const ENUM_LABELS = {
+      dnf_accounts: {
+        action: {
+          list: { zh: '查看列表', en: 'List accounts' },
+          remove: { zh: '删除账号', en: 'Remove account' },
+        },
+      },
+      dnf_token: {
+        action: {
+          status: { zh: '查看令牌状态', en: 'Token status' },
+          refresh: { zh: '获取授权地址', en: 'Get auth URL' },
+          finish: { zh: '提交回调', en: 'Submit callback' },
+          migrate: { zh: '迁移旧账号', en: 'Migrate legacy accounts' },
+        },
+      },
+      dnf_config: {
+        action: {
+          get: { zh: '查看配置', en: 'View config' },
+          'set-key': { zh: '手动设密钥', en: 'Set key' },
+          'grab-key': { zh: '从 APK 提取密钥', en: 'Extract key from APK' },
+          'set-device': { zh: '改设备指纹', en: 'Set device fingerprint' },
+          'set-game': { zh: '切换游戏', en: 'Set game' },
+          reset: { zh: '恢复默认', en: 'Reset defaults' },
+        },
+        gameId: {
+          '10014': { zh: '端游', en: 'PC client' },
+          '20014': { zh: '手游', en: 'Mobile' },
+        },
+      },
+      dnf_roles: {
+        sort: {
+          level: { zh: '等级', en: 'Level' },
+          area: { zh: '大区', en: 'Area' },
+          name: { zh: '名称', en: 'Name' },
+        },
+      },
+      dnf_role_overview: {
+        sort: {
+          level: { zh: '等级', en: 'Level' },
+          fight: { zh: '战力', en: 'Power' },
+          name: { zh: '名称', en: 'Name' },
+        },
+      },
+      dnf_role_stats: {
+        only: {
+          core: { zh: '战力名望', en: 'Power & renown' },
+          simple: { zh: '成就荣誉', en: 'Achievements' },
+          oath: { zh: '誓约徽章', en: 'Oath & badges' },
+        },
+      },
+      dnf_role_assets: {
+        only: {
+          money: { zh: '金币点券', en: 'Money' },
+          raid: { zh: '团本', en: 'Raids' },
+          team: { zh: '冒险团', en: 'Adventure team' },
+        },
+      },
+      dnf_account_info: {
+        only: {
+          devices: { zh: '登录设备', en: 'Devices' },
+          avatars: { zh: '头像历史', en: 'Avatars' },
+          roles: { zh: '角色列表', en: 'Roles' },
+        },
+      },
+      dnf_claim_gift: {
+        type: {
+          '0': { zh: '当日签到型', en: 'Daily sign-in' },
+          '1': { zh: '周/月礼包型', en: 'Weekly/monthly gift' },
+        },
+      },
+    };
+
+    /** 一个参数输入框。类型、必填、默认值与范围都来自工具注册时的 parameters。 */
+    function ParamField({ name, schema, value, onChange, required, t, lang, toolName, onPickZone, onPickRole }) {
+      const labelInfo = PARAM_LABELS[name];
+      const labelText = labelInfo ? (labelInfo[lang] ?? labelInfo.zh) : name;
+      const label = h('span', { className: 'dsh-dnf-flabel' },
+        labelText,
+        labelText === name ? null : h('span', { className: 'dsh-dnf-fdesc' }, ' (' + name + ')'),
+        required ? h('span', { className: 'dsh-dnf-req' }, ' *') : null);
+      const type = schema?.type;
+      const metaBits = [required ? t('toolsRequired') : t('toolsOptional')];
+      if (type) metaBits.push(t('toolsType') + ' ' + type);
+      if (schema?.default !== undefined) metaBits.push(t('toolsDefault') + ' ' + String(schema.default));
+      if (schema?.minimum !== undefined || schema?.maximum !== undefined) {
+        metaBits.push(t('toolsRange') + ' ' + String(schema.minimum ?? '-∞') + '~' + String(schema.maximum ?? '+∞'));
+      }
+      const meta = h('span', { className: 'dsh-dnf-fdesc' }, metaBits.join(' · '));
+      const rawDesc = lang === 'en'
+        ? (PARAM_EN_DESC[name] ?? schema?.description ?? '')
+        : (schema?.description ?? '');
+      const desc = rawDesc === '' ? null : h('span', { className: 'dsh-dnf-fdesc' }, String(rawDesc));
+      const options = Array.isArray(schema?.enum) ? schema.enum : null;
+      const enumLabels = ENUM_LABELS[toolName]?.[name];
+      let control;
+      if (options !== null) {
+        control = h('select', {
+          className: 'dsh-dnf-select',
+          value,
+          onChange: (event) => onChange(event.target.value),
+        },
+          h('option', { value: '' }, '—'),
+          options.map((option) => {
+            const entry = enumLabels?.[String(option)];
+            const text = entry ? (entry[lang] ?? entry.zh) : String(option);
+            return h('option', { key: String(option), value: String(option) },
+              text === String(option) ? text : text + ' (' + String(option) + ')');
+          }));
+      } else if (type === 'boolean') {
+        control = h('select', {
+          className: 'dsh-dnf-select',
+          value,
+          onChange: (event) => onChange(event.target.value),
+        },
+          h('option', { value: '' }, '—'),
+          h('option', { value: 'true' }, t('toolsTrue')),
+          h('option', { value: 'false' }, t('toolsFalse')));
+      } else if (type === 'object') {
+        control = h('textarea', {
+          className: 'dsh-dnf-input',
+          placeholder: lang === 'zh' ? 'JSON，例如 {"k":"v"}' : 'JSON, e.g. {"k":"v"}',
+          value,
+          onChange: (event) => onChange(event.target.value),
+        });
+      } else {
+        control = h('input', {
+          className: 'dsh-dnf-input',
+          style: { minHeight: '0' },
+          inputMode: type === 'integer' || type === 'number' ? 'numeric' : undefined,
+          placeholder: schema?.default === undefined ? '' : String(schema.default),
+          value,
+          onChange: (event) => onChange(event.target.value),
+        });
+      }
+      // uin 用组合框（下拉选已登录 QQ，手输也保留）；区服字段在输入框右侧放【选择】。
+      if (name === 'uin') {
+        control = h(AccountCombo, { value, onChange, t });
+      } else if (name === 'roleId' && typeof onPickRole === 'function') {
+        control = h('div', { className: 'dsh-dnf-fieldrow' }, control,
+          h('button', { type: 'button', className: 'dsh-dnf-btn', onClick: onPickRole }, t('toolsPickRole')));
+      } else if (['areaId', 'serverId', 'area', 'server'].includes(name)) {
+        control = h('div', { className: 'dsh-dnf-fieldrow' }, control,
+          h('button', {
+            type: 'button', className: 'dsh-dnf-btn',
+            onClick: () => { if (typeof onPickZone === 'function') onPickZone(); },
+          }, t('toolsPick')));
+      }
+      return h('div', { className: 'dsh-dnf-field' }, label, meta, desc, control);
+    }
+
+    /**
+     * 设置页第二个页签：把注册过的工具挨个跑一遍。
+     *
+     * 走的是 /tools 与 /tools-run 两条自建路由，Host 侧再落到注册表里同一个
+     * definition.execute —— 和 agent 调用没有第二条实现，所以这里测通就等于
+     * agent 那边通。
+     */
+    function ToolTester() {
+      const lang = useLang();
+      const t = (key, params) => translate(lang, key, params);
+      useEffect(() => { ensureCss(); }, []);
+      const [tools, setTools] = useState(null);
+      const [selected, setSelected] = useState('');
+      const [values, setValues] = useState({});
+      const [result, setResult] = useState('');
+      const [error, setError] = useState('');
+      const [busy, setBusy] = useState(false);
+      // 两个悬浮窗：区服选择器与角色选择器（角色选择器的筛选里还会再套区服选择器）。
+      const [zoneOpen, setZoneOpen] = useState(false);
+      const [roleOpen, setRoleOpen] = useState(false);
+      // 「如何调试」默认收起，点标题右侧三角形展开。
+      const [guideOpen, setGuideOpen] = useState(false);
+      const alive = useRef(true);
+      useEffect(() => () => { alive.current = false; }, []);
+
+      const load = useCallback(async () => {
+        try {
+          const value = await post('tools');
+          if (!alive.current) return;
+          const list = Array.isArray(value?.tools) ? value.tools : [];
+          setTools(list);
+          setError('');
+          setSelected((current) => (list.some((item) => item.name === current)
+            ? current
+            : (list[0]?.name ?? '')));
+        } catch (failure) {
+          if (alive.current) {
+            setTools([]);
+            setError(failure?.message ?? String(failure));
+          }
+        }
+      }, []);
+      useEffect(() => { load(); }, [load]);
+
+      const current = Array.isArray(tools) ? tools.find((item) => item.name === selected) : undefined;
+      const properties = current?.parameters?.properties ?? {};
+      const requiredList = Array.isArray(current?.parameters?.required) ? current.parameters.required : [];
+      const fieldNames = Object.keys(properties);
+      const meta = current === undefined ? undefined : TOOL_I18N[current.name];
+      const metaText = meta ? (meta[lang] ?? meta.zh) : undefined;
+      const write = meta?.write === true;
+      const roleFill = meta?.roleFill === true;
+      const example = meta?.example ?? null;
+      const hasExample = example !== null && Object.keys(example).length > 0;
+
+      // 换工具就清空上一次的输入与结果，避免把 A 的参数发给 B。
+      const select = (name) => {
+        setSelected(name);
+        setValues({});
+        setResult('');
+        setError('');
+      };
+
+      const run = async () => {
+        if (current === undefined) return;
+        const missing = requiredList.filter((name) => values[name] === undefined || String(values[name]).trim() === '');
+        if (missing.length > 0) {
+          setError(t('toolsRequiredMissing', { names: missing.join(', ') }));
+          return;
+        }
+        setBusy(true);
+        setError('');
+        setResult('');
+        try {
+          // 只发有值的字段：留空表示「用默认值」，不能发空串冒充。
+          const args = {};
+          for (const name of fieldNames) {
+            const raw = values[name];
+            if (raw === undefined || String(raw).trim() === '') continue;
+            const type = properties[name]?.type;
+            if (type === 'integer' || type === 'number') {
+              const num = Number(raw);
+              if (!Number.isFinite(num)) throw new Error(t('toolsBadNumber', { name, value: raw }));
+              args[name] = num;
+            } else if (type === 'boolean') {
+              args[name] = String(raw) === 'true';
+            } else if (type === 'object') {
+              try {
+                args[name] = JSON.parse(String(raw));
+              } catch {
+                throw new Error(t('toolsBadJson', { name, value: raw }));
+              }
+            } else {
+              args[name] = String(raw);
+            }
+          }
+          const value = await post('tools-run', { name: current.name, args });
+          if (alive.current) setResult(typeof value === 'string' ? value : JSON.stringify(value, null, 2));
+        } catch (failure) {
+          if (alive.current) setError(failure?.message ?? String(failure));
+        } finally {
+          if (alive.current) setBusy(false);
+        }
+      };
+
+      const fillExample = () => {
+        if (example === null) return;
+        const next = { ...values };
+        for (const key of Object.keys(example)) next[key] = String(example[key]);
+        setValues(next);
+        setError('');
+        setResult('');
+      };
+
+      const clearValues = () => {
+        setValues({});
+        setError('');
+        setResult('');
+      };
+
+      // 角色类工具的三个 ID 不用手抄：先跑一次 dnf_roles 取最近一个角色，
+      // 把返回里的 roleId / areaId / serverId（以及 uin）填进当前表单。
+      const fillRole = async () => {
+        setBusy(true);
+        setError('');
+        setResult('');
+        try {
+          const value = await post('tools-run', { name: 'dnf_roles', args: { limit: 1 } });
+          const parsed = typeof value === 'string' ? JSON.parse(value) : value;
+          const role = Array.isArray(parsed?.roles) ? parsed.roles[0] : undefined;
+          if (role === undefined) throw new Error(t('toolsFillRoleFail'));
+          const next = { ...values };
+          for (const key of ['roleId', 'areaId', 'serverId', 'uin']) {
+            if (!Object.prototype.hasOwnProperty.call(properties, key)) continue;
+            if (role[key] !== undefined && role[key] !== null) next[key] = String(role[key]);
+          }
+          if (alive.current) setValues(next);
+        } catch (failure) {
+          const message = failure?.message ?? String(failure);
+          if (alive.current) setError(message.includes('还没有角色数据') ? t('toolsFillRoleFail') : message);
+        } finally {
+          if (alive.current) setBusy(false);
+        }
+      };
+
+      // 在区服弹窗里选中服务器/大区：只填当前工具真正声明的字段。
+      const applyZonePick = (pick) => {
+        setValues((prev) => {
+          const next = { ...prev };
+          const has = (name) => Object.prototype.hasOwnProperty.call(properties, name);
+          if (has('areaId') && pick.areaId !== undefined) next.areaId = String(pick.areaId);
+          if (has('area') && pick.areaName !== undefined) next.area = String(pick.areaName);
+          if (has('serverId')) next.serverId = pick.serverId === undefined ? '' : String(pick.serverId);
+          if (has('server')) next.server = pick.serverName === undefined ? '' : String(pick.serverName);
+          if (has('cross')) next.cross = String(pick.crossId ?? '');
+          return next;
+        });
+        setError('');
+        setResult('');
+      };
+
+      // 选中角色：角色参数 + 获取角色时用的筛选参数，凡当前表单有就填。
+      const applyRolePick = (role, filter) => {
+        setValues((prev) => {
+          const next = { ...prev };
+          const has = (name) => Object.prototype.hasOwnProperty.call(properties, name);
+          if (has('roleId')) next.roleId = String(role.roleId ?? '');
+          if (has('areaId') && role.areaId !== undefined) next.areaId = String(role.areaId);
+          if (has('serverId') && role.serverId !== undefined) next.serverId = String(role.serverId);
+          if (has('uin')) next.uin = String(role.uin ?? filter.uin ?? '');
+          if (has('area')) next.area = String(role.area ?? filter.area ?? '');
+          if (has('server')) next.server = String(role.server ?? filter.server ?? '');
+          if (has('cross')) next.cross = String(role.cross ?? filter.cross ?? '');
+          for (const name of ['minLevel', 'maxLevel', 'job']) {
+            if (has(name) && String(filter[name] ?? '').trim() !== '') next[name] = String(filter[name]);
+          }
+          return next;
+        });
+        setError('');
+        setResult('');
+        setRoleOpen(false);
+      };
+
+      if (tools === null) {
+        return h('div', { className: 'dsh-dnf-section' },
+          h('p', { className: 'dsh-dnf-hint' }, error || t('toolsLoading')));
+      }
+
+      const guide = [
+        t('toolsGuide1'), t('toolsGuide2'), t('toolsGuide3'), t('toolsGuide4'),
+      ];
+
+      return h('div', { className: 'dsh-dnf-section' },
+        h('div', { className: 'dsh-dnf-sechead dsh-dnf-sechead-row' },
+          h('div', { className: 'dsh-dnf-sechead-text' },
+            h('h3', { className: 'dsh-dnf-title' }, t('toolsTitle')),
+            h('p', { className: 'dsh-dnf-hint' }, t('toolsDesc'))),
+          h('button', {
+            type: 'button', className: 'dsh-dnf-btn', disabled: busy, onClick: load,
+          }, t('toolsReload'))),
+
+        // 如何调试：标题右侧三角形展开/收起，默认收起；选中工具的详情与步骤也放进来。
+        h('div', { className: 'dsh-dnf-guide' },
+          h('button', {
+            type: 'button', className: 'dsh-dnf-guidehead',
+            'aria-expanded': guideOpen ? 'true' : 'false',
+            onClick: () => setGuideOpen(!guideOpen),
+          },
+          h('span', { className: 'dsh-dnf-stitle' }, t('toolsGuideTitle')),
+          h('span', { className: 'dsh-dnf-guidetri' }, guideOpen ? '▾' : '▸')),
+          guideOpen
+            ? h('div', { className: 'dsh-dnf-guidebody' },
+              h('ol', { className: 'dsh-dnf-steps' }, guide.map((line, index) => h('li', { key: index }, line))))
+            : null),
+
+        tools.length === 0
+          ? h('p', { className: 'dsh-dnf-hint' }, error || t('toolsPick'))
+          : h('div', { className: 'dsh-dnf-tools' },
+            h('div', { className: 'dsh-dnf-toolist', role: 'listbox' },
+              tools.map((item) => {
+                const info = TOOL_I18N[item.name]?.[lang] ?? TOOL_I18N[item.name]?.zh;
+                const label = info?.title ?? item.name;
+                const summary = info?.desc ?? item.description ?? '';
+                return h('button', {
+                  key: item.name,
+                  type: 'button',
+                  role: 'option',
+                  className: 'dsh-dnf-toolitem',
+                  'data-active': item.name === selected ? 'true' : 'false',
+                  'aria-selected': item.name === selected ? 'true' : 'false',
+                  title: summary,
+                  onClick: () => select(item.name),
+                },
+                  h('span', { className: 'dsh-dnf-toolname' }, label),
+                  summary === '' ? null : h('span', { className: 'dsh-dnf-toolsub' }, summary));
+              })),
+
+            h('div', { className: 'dsh-dnf-toolpane' },
+              current === undefined
+                ? h('p', { className: 'dsh-dnf-hint' }, t('toolsPick'))
+                : h('div', { className: 'dsh-dnf-toolhead' },
+                  h('h4', { className: 'dsh-dnf-tooltitle' },
+                    metaText?.title ?? current.name,
+                    write ? h('span', { className: 'dsh-dnf-tag', 'data-tone': 'warn', style: { marginLeft: '8px' } }, t('toolsWrite')) : null),
+                  h('p', { className: 'dsh-dnf-rawname' },
+                    t('toolsRawName') + (lang === 'zh' ? '：' : ': '),
+                    h('code', { className: 'dsh-dnf-rawcode' }, current.name)),
+                  metaText?.desc !== undefined
+                    ? h('p', { className: 'dsh-dnf-hint' }, metaText.desc)
+                    : (current.description ? h('p', { className: 'dsh-dnf-hint' }, current.description) : null)),
+
+              current !== undefined && Array.isArray(metaText?.steps) && metaText.steps.length > 0
+                ? h('div', { className: 'dsh-dnf-guide' },
+                  h('span', { className: 'dsh-dnf-stitle' }, t('toolsSteps')),
+                  h('ol', { className: 'dsh-dnf-steps' }, metaText.steps.map((line, index) => h('li', { key: index }, line))))
+                : null,
+
+              current === undefined
+                ? null
+                : (fieldNames.length === 0
+                  ? h('p', { className: 'dsh-dnf-hint' }, t('toolsNoParams'))
+                  : h('div', { className: 'dsh-dnf-field' },
+                    h('span', { className: 'dsh-dnf-stitle' }, t('toolsParams')),
+                    fieldNames.map((name) => h(ParamField, {
+                      key: name,
+                      name,
+                      toolName: current.name,
+                      schema: properties[name],
+                      value: values[name] ?? '',
+                      required: requiredList.includes(name),
+                      t,
+                      lang,
+                      onChange: (next) => setValues((prev) => ({ ...prev, [name]: next })),
+                      onPickZone: () => setZoneOpen(true),
+                      onPickRole: () => setRoleOpen(true),
+                    })))),
+
+              h('div', { className: 'dsh-dnf-actions' },
+                h('button', {
+                  type: 'button', className: 'dsh-dnf-btn', 'data-variant': 'primary',
+                  disabled: busy || current === undefined,
+                  onClick: run,
+                }, busy ? t('toolsRunning') : t('toolsRun')),
+                // 「填入最近角色」保留；「选择角色」已移到 roleId 输入框右侧。
+                roleFill
+                  ? h('button', { type: 'button', className: 'dsh-dnf-btn', disabled: busy, onClick: fillRole }, t('toolsFillRole'))
+                  : null,
+                hasExample
+                  ? h('button', { type: 'button', className: 'dsh-dnf-btn', disabled: busy, onClick: fillExample }, t('toolsFillExample'))
+                  : null,
+                current === undefined
+                  ? null
+                  : h('button', { type: 'button', className: 'dsh-dnf-btn', disabled: busy, onClick: clearValues }, t('toolsClear'))),
+
+              error === '' ? null : h('p', { className: 'dsh-dnf-error' }, t('toolsFailed') + (lang === 'zh' ? '：' : ': ') + error),
+              result === '' ? null : h('div', { className: 'dsh-dnf-field' },
+                h('span', { className: 'dsh-dnf-stitle' }, t('toolsResult')),
+                h('pre', { className: 'dsh-dnf-pre' }, result)),
+              zoneOpen
+                ? h(ZonePicker, { t, onClose: () => setZoneOpen(false), onPick: applyZonePick })
+                : null,
+              roleOpen
+                ? h(RolePicker, {
+                  t, lang, values, properties,
+                  onClose: () => setRoleOpen(false), onPick: applyRolePick,
+                })
+                : null)));
     }
 
     /**
@@ -439,13 +1565,14 @@ window.__ModuleLoader__.load({
      * 配置项一律走自建 POST 路由，和 agent 工具 dnf_config 共用 lib/configops.js；
      * 令牌卡片复用插件页那张，用户在一个地方就能把登录和配置都处理完。
      */
-    function SettingsSection() {
+    function ConfigPane() {
       const lang = useLang();
       const t = (key, params) => translate(lang, key, params);
       useEffect(() => { ensureCss(); }, []);
       const [cfg, setCfg] = useState(null);
       const [key, setKey] = useState('');
-      const [apk, setApk] = useState('');
+      // 手动输入态：默认收起，点「手动」才把输入框与保存/取消露出来。
+      const [manual, setManual] = useState(false);
       const [busy, setBusy] = useState('');
       const [error, setError] = useState('');
       const [notice, setNotice] = useState('');
@@ -476,19 +1603,47 @@ window.__ModuleLoader__.load({
       };
 
       const onSaveKey = () => run('key', async () => {
-        await post('config-key', { key: key.trim() });
+        const value = key.trim();
+        if (!/^[0-9a-fA-F]{16}$/.test(value)) {
+          setError(t('secKeyInvalid'));
+          return;
+        }
+        await post('config-key', { key: value });
         if (!alive.current) return;
         setKey('');
+        setManual(false);
         setNotice(t('secSaved'));
         await load();
       });
 
-      const onGrab = () => run('grab', async () => {
-        await post('config-grab', { apkPath: apk.trim() });
+      const onGrab = (apkPath) => run('grab', async () => {
+        await post('config-grab', { apkPath });
         if (!alive.current) return;
-        setNotice(t('secSaved'));
+        setManual(false);
+        setKey('');
+        setNotice(t('secExtractDone'));
         await load();
       });
+
+      // 点「从 APK 提取」直接弹文件选择器：拿到路径就立刻提取，拿不到就提示手填。
+      // 提取成功时 Host 已经把验证过的密钥写进 config.json，这里只需回读展示。
+      const onPickApk = () => {
+        const input = document.createElement('input');
+        input.type = 'file';
+        input.accept = '.apk,application/vnd.android.package-archive';
+        input.addEventListener('change', () => {
+          const file = input.files && input.files[0];
+          if (file === undefined || file === null) return;
+          const path = pickLocalPath(file);
+          if (path === '') {
+            setManual(true);
+            setError(t('secApkPickFail'));
+            return;
+          }
+          onGrab(path);
+        });
+        input.click();
+      };
 
       const onGame = (gameId) => run('game', async () => {
         await post('config-game', { gameId });
@@ -520,37 +1675,48 @@ window.__ModuleLoader__.load({
         h(SectionRow, { title: t('secWorkDir'), desc: t('secWorkDirDesc') },
           h('span', { className: 'dsh-dnf-meta dsh-dnf-code', title: cfg.workDir }, cfg.workDir)),
 
-        h(SectionRow, {
-          title: t('secKey'),
-          desc: t('secKeyDesc') + ' ' + (cfg.xxteaKeyIsDefault ? t('secKeyDefault') : t('secKeyCustom')),
-        },
-          h('span', { className: 'dsh-dnf-meta dsh-dnf-code' }, cfg.xxteaKeyMasked),
-          h('input', {
-            className: 'dsh-dnf-input',
-            style: { minHeight: '0', width: '160px' },
-            placeholder: t('secKeyPlaceholder'),
-            value: key,
-            onChange: (event) => setKey(event.target.value),
-          }),
-          h('button', {
-            type: 'button', className: 'dsh-dnf-btn', 'data-variant': 'primary',
-            disabled: busy !== '' || key.trim() === '',
-            onClick: onSaveKey,
-          }, t('secSet'))),
-
-        h(SectionRow, { title: t('secExtract'), desc: t('secExtractDesc') },
-          h('input', {
-            className: 'dsh-dnf-input',
-            style: { minHeight: '0', width: '240px' },
-            placeholder: t('secApkPlaceholder'),
-            value: apk,
-            onChange: (event) => setApk(event.target.value),
-          }),
-          h('button', {
-            type: 'button', className: 'dsh-dnf-btn',
-            disabled: busy !== '' || apk.trim() === '',
-            onClick: onGrab,
-          }, busy === 'grab' ? t('secExtracting') : t('secExtract'))),
+        // 密钥行：右上角一行「当前 xxx」，下方控件横向靠右。
+        // 常规态是两个按钮；点「手动」换成整行长输入框 + 保存/取消。
+        // 「从 APK 提取」直接弹文件选择器，成功后 Host 已验证并覆盖密钥，这里只回读。
+        h(SectionRow, { title: t('secKey'), desc: t('secKeyDesc'), wide: true },
+          h('div', { className: 'dsh-dnf-keycell' },
+            h('span', { className: 'dsh-dnf-keynow', title: cfg.xxteaKeyMasked },
+              t('secKeyCurrent', { key: cfg.xxteaKeyMasked })),
+            manual
+              ? h('div', { className: 'dsh-dnf-keyform' },
+                h('input', {
+                  className: 'dsh-dnf-input-wide',
+                  placeholder: t('secKeyPlaceholder'),
+                  value: key,
+                  disabled: busy !== '',
+                  spellCheck: false,
+                  autoFocus: true,
+                  onChange: (event) => setKey(event.target.value),
+                  onKeyDown: (event) => {
+                    if (event.key === 'Enter' && key.trim() !== '' && busy === '') onSaveKey();
+                  },
+                }),
+                h('button', {
+                  type: 'button', className: 'dsh-dnf-btn', 'data-variant': 'primary',
+                  disabled: busy !== '' || key.trim() === '',
+                  onClick: onSaveKey,
+                }, busy === 'key' ? t('saving') : t('secSet')),
+                h('button', {
+                  type: 'button', className: 'dsh-dnf-btn',
+                  disabled: busy !== '',
+                  onClick: () => { setKey(''); setManual(false); setError(''); },
+                }, t('cancel')))
+              : h('div', { className: 'dsh-dnf-actions' },
+                h('button', {
+                  type: 'button', className: 'dsh-dnf-btn', 'data-variant': 'primary',
+                  disabled: busy !== '',
+                  onClick: onPickApk,
+                }, busy === 'grab' ? t('secExtracting') : t('secExtract')),
+                h('button', {
+                  type: 'button', className: 'dsh-dnf-btn',
+                  disabled: busy !== '',
+                  onClick: () => { setError(''); setNotice(''); setManual(true); },
+                }, t('secManual'))))),
 
         h(SectionRow, { title: t('secGame'), desc: t('secGameDesc') },
           h('select', {
@@ -571,12 +1737,631 @@ window.__ModuleLoader__.load({
           }, t('secReset'))),
 
         error === '' ? null : h('p', { className: 'dsh-dnf-error' }, error),
-        notice === '' ? null : h('p', { className: 'dsh-dnf-ok' }, notice),
-
-        // 登录令牌也放在这里：用户在一个页面里就能把「配置」和「登录」都处理完。
-        h('div', { className: 'dsh-dnf-divider' }),
-        h(TokenCard, { page: true }));
+        notice === '' ? null : h('p', { className: 'dsh-dnf-ok' }, notice));
     }
+
+    /**
+     * 页面与弹窗共用的服务器清单：只读本地缓存，点刷新才真跑 dnf_servers。
+     */
+    function useServersData() {
+      const [data, setData] = useState(null);
+      const [busy, setBusy] = useState(false);
+      const [error, setError] = useState('');
+      const alive = useRef(true);
+      useEffect(() => () => { alive.current = false; }, []);
+      const load = useCallback(async (refresh) => {
+        setBusy(true);
+        setError('');
+        // 刷新失败不把已有清单清空：记下原因后照常读缓存。
+        let refreshError = '';
+        if (refresh) {
+          try {
+            await post('tools-run', { name: 'dnf_servers', args: { refresh: true } });
+          } catch (failure) {
+            refreshError = failure?.message ?? String(failure);
+          }
+        }
+        try {
+          const value = await post('servers');
+          if (!alive.current) return;
+          setData(value);
+          if (refreshError !== '') setError(refreshError);
+        } catch (failure) {
+          if (alive.current) setError(refreshError !== '' ? refreshError : (failure?.message ?? String(failure)));
+        } finally {
+          if (alive.current) setBusy(false);
+        }
+      }, []);
+      useEffect(() => { load(false); }, [load]);
+      return { data, busy, error, load };
+    }
+
+    // 弹窗栈：Esc 只关最上层。区服选择器可能套在角色选择器里，两个会同时存在。
+    const modalStack = [];
+    function Modal({ title, onClose, children, t, layer }) {
+      const token = useRef(null);
+      if (token.current === null) token.current = {};
+      const closeRef = useRef(onClose);
+      closeRef.current = onClose;
+      useEffect(() => {
+        const mine = token.current;
+        modalStack.push(mine);
+        const onKey = (event) => {
+          if (event.key !== 'Escape') return;
+          if (modalStack[modalStack.length - 1] !== mine) return;
+          event.preventDefault();
+          closeRef.current();
+        };
+        window.addEventListener('keydown', onKey);
+        return () => {
+          window.removeEventListener('keydown', onKey);
+          const at = modalStack.indexOf(mine);
+          if (at >= 0) modalStack.splice(at, 1);
+        };
+      }, []);
+      return h('div', {
+        className: 'dsh-dnf-modal-backdrop',
+        style: { zIndex: layer === 2 ? 1100 : 1000 },
+        onMouseDown: (event) => { if (event.target === event.currentTarget) closeRef.current(); },
+      },
+      h('div', { className: 'dsh-dnf-modal', role: 'dialog', 'aria-modal': 'true' },
+        h('div', { className: 'dsh-dnf-modalhead' },
+          h('h4', { className: 'dsh-dnf-modaltitle' }, title),
+          h('button', {
+            type: 'button', className: 'dsh-dnf-modalclose',
+            'aria-label': t('toolsPickClose'), title: t('toolsPickClose'),
+            onClick: () => closeRef.current(),
+          }, '×')),
+        children));
+    }
+
+    // 逐字符子序列：'13' 能命中 '123456'；昵称、userId 同样适用。
+    function isSubsequence(needle, haystack) {
+      const q = Array.from(String(needle ?? '').toLowerCase());
+      if (q.length === 0) return true;
+      let at = 0;
+      for (const ch of Array.from(String(haystack ?? '').toLowerCase())) {
+        if (ch === q[at]) {
+          at += 1;
+          if (at === q.length) return true;
+        }
+      }
+      return false;
+    }
+
+    /** uin 字段的组合框：下拉选已登录 QQ，手输不匹配的也照常用。 */
+    function AccountCombo({ value, onChange, t }) {
+      const [accounts, setAccounts] = useState(null);
+      const [loading, setLoading] = useState(false);
+      const [error, setError] = useState('');
+      const [open, setOpen] = useState(false);
+      const [active, setActive] = useState(-1);
+      const wrap = useRef(null);
+      const load = useCallback(async () => {
+        setLoading(true);
+        setError('');
+        try {
+          const result = await post('status');
+          setAccounts(Array.isArray(result?.accounts) ? result.accounts : []);
+        } catch (failure) {
+          setError(failure?.message ?? String(failure));
+          setAccounts([]);
+        } finally {
+          setLoading(false);
+        }
+      }, []);
+      useEffect(() => { if (open) load(); }, [open, load]);
+      useEffect(() => {
+        if (!open) return undefined;
+        const onDown = (event) => {
+          if (wrap.current !== null && !wrap.current.contains(event.target)) setOpen(false);
+        };
+        document.addEventListener('mousedown', onDown);
+        return () => document.removeEventListener('mousedown', onDown);
+      }, [open]);
+
+      const q = String(value ?? '').trim().toLowerCase();
+      const list = (accounts ?? []).filter((account) =>
+        [account.uin, account.nickname, account.userId]
+          .filter((item) => item !== undefined && item !== null)
+          .some((item) => {
+            const text = String(item).toLowerCase();
+            return text.includes(q) || isSubsequence(q, text);
+          }));
+      const pick = (account) => {
+        onChange(String(account.uin));
+        setOpen(false);
+        setActive(-1);
+      };
+      const onKey = (event) => {
+        if (event.key === 'Escape') { setOpen(false); return; }
+        if (event.key === 'ArrowDown') {
+          event.preventDefault();
+          setOpen(true);
+          setActive((current) => (current + 1) % Math.max(list.length, 1));
+        } else if (event.key === 'ArrowUp') {
+          event.preventDefault();
+          setActive((current) => (current <= 0 ? list.length - 1 : current - 1));
+        } else if (event.key === 'Enter' && open && active >= 0 && list[active] !== undefined) {
+          event.preventDefault();
+          pick(list[active]);
+        }
+      };
+      const menu = !open ? null : h('div', { className: 'dsh-dnf-combomenu' },
+        loading
+          ? h('div', { className: 'dsh-dnf-combohint' }, t('toolsAccountLoading'))
+          : error !== ''
+            ? h('div', { className: 'dsh-dnf-combohint' }, t('toolsAccountError', { msg: error }))
+            : (accounts ?? []).length === 0
+              ? h('div', { className: 'dsh-dnf-combohint' }, t('toolsAccountEmpty'))
+              : list.length === 0
+                ? h('div', { className: 'dsh-dnf-combohint' }, t('toolsAccountNoMatch'))
+                : list.map((account, index) => h('button', {
+                  key: String(account.uin) + '|' + index,
+                  type: 'button',
+                  className: 'dsh-dnf-comboitem',
+                  'data-active': index === active ? 'true' : 'false',
+                  onMouseDown: (event) => event.preventDefault(),
+                  onClick: () => pick(account),
+                },
+                  h('span', null, String(account.uin)),
+                  account.nickname ? h('span', { className: 'dsh-dnf-rolemeta' }, String(account.nickname)) : null,
+                  account.expired ? h('span', { className: 'dsh-dnf-rolemeta' }, t('toolsAccountExpired')) : null)));
+      return h('div', { className: 'dsh-dnf-combo', ref: wrap },
+        h('input', {
+          className: 'dsh-dnf-input',
+          style: { minHeight: '0' },
+          value,
+          onChange: (event) => { onChange(event.target.value); setActive(-1); setOpen(true); },
+          onFocus: () => setOpen(true),
+          onClick: () => setOpen(true),
+          onKeyDown: onKey,
+        }),
+        menu);
+    }
+    /**
+     * 设置页「DNF 助手」分区的容器：三个页签。
+     *
+     * 第一个页签放配置（密钥、APK、游戏、设备、恢复默认）与登录令牌，
+     * 第二个放区服视图，第三个放工具测试。
+     * 页签状态只在本组件里，切走再回来会重置成配置页 —— 这符合「进来先看配置」的预期。
+     */
+    /**
+     * 区服清单的三种排布。设置页页签和「选择区服」弹窗共用同一份渲染。
+     * picker=true 时大区行与服务器都带【选择】按钮，点选后回调 onPick。
+     */
+    function ZoneBrowser({ data, busy, error, onRefresh, t, picker, onPick }) {
+      const [view, setView] = useState(1);
+      const [query, setQuery] = useState('');
+      const [open, setOpen] = useState({ 1: {}, 2: {}, 3: {} });
+      const [hit, setHit] = useState('');
+      const [searchError, setSearchError] = useState('');
+
+      const toggle = (id) => setOpen((prev) => ({ ...prev, [view]: { ...prev[view], [id]: !prev[view][id] } }));
+
+      const onSearch = () => {
+        const q = query.trim().toLowerCase();
+        if (q === '') return;
+        const areas = Array.isArray(data?.areas) ? data.areas : [];
+        const found = areas.find((area) => String(area.areaName).toLowerCase().includes(q))
+          ?? areas.find((area) => (area.servers || []).some((server) => String(server.serverName).toLowerCase().includes(q)));
+        if (found === undefined) { setHit(''); setSearchError(t('viewSearchEmpty', { q: query.trim() })); return; }
+        setSearchError('');
+        const target = String(found.areaName);
+        setHit(target);
+        setOpen((prev) => {
+          const next = { ...prev[view] };
+          if (view === 3) {
+            for (const group of Array.isArray(data?.cross) ? data.cross : []) {
+              for (const bucket of group.groups || []) {
+                if (String(bucket.areaName) === target) next[group.id + '|' + target] = true;
+              }
+            }
+            for (const bucket of data?.uncategorized?.groups || []) {
+              if (String(bucket.areaName) === target) next['loose|' + target] = true;
+            }
+          } else {
+            next[target] = true;
+          }
+          return { ...prev, [view]: next };
+        });
+      };
+
+      const nameOf = (id) => (id === 1 ? t('viewIsp') : (id === 2 ? t('viewAll') : t('viewCross')));
+      const viewName = nameOf(view);
+      const nextName = nameOf(view === 3 ? 1 : view + 1);
+
+      const canPick = picker === true && typeof onPick === 'function';
+      const pickArea = (area, crossId) => {
+        if (!canPick) return;
+        onPick({ areaId: area.areaId, areaName: String(area.areaName ?? ''), crossId: crossId ?? '' });
+      };
+      const pickServer = (area, server, crossId) => {
+        if (!canPick) return;
+        onPick({
+          areaId: area.areaId,
+          areaName: String(area.areaName ?? ''),
+          serverId: server?.serverId,
+          serverName: String(server?.serverName ?? ''),
+          crossId: String(server?.cross ?? crossId ?? ''),
+        });
+      };
+
+      const areaRow = (area, servers, keyId, showIsp, crossId) => {
+        const name = String(area.areaName ?? '');
+        const id = keyId ?? name;
+        const isOpen = open[view][id] === true;
+        const list = Array.isArray(servers) ? servers : (Array.isArray(area.servers) ? area.servers : []);
+        const ispKey = area.isp ?? 'unknown';
+        const main = h('button', {
+          type: 'button',
+          className: 'dsh-dnf-zareabtn' + (hit !== '' && hit === name ? ' dsh-dnf-zhit' : ''),
+          'data-open': isOpen ? 'true' : 'false',
+          'aria-expanded': isOpen ? 'true' : 'false',
+          onClick: () => toggle(id),
+        },
+        h('span', { className: 'dsh-dnf-zarrow' }, isOpen ? '▾' : '▸'),
+        h('span', { className: 'dsh-dnf-zareaname' }, name === '' ? t('viewUnknownIsp') : name),
+        showIsp ? h('span', { className: 'dsh-dnf-ztag' }, t(ispKey === 'unicom' ? 'viewIspUnicom' : (ispKey === 'telecom' ? 'viewIspTelecom' : 'viewUnknownIsp'))) : null,
+        h('span', { className: 'dsh-dnf-meta' }, t('viewCount', { n: list.length })));
+        const pickBtn = canPick
+          ? h('button', {
+            type: 'button', className: 'dsh-dnf-zpickbtn',
+            title: t('toolsPickAreaTitle'), onClick: () => pickArea(area, crossId),
+          }, t('toolsPick'))
+          : null;
+        const serverNode = isOpen
+          ? h('div', { className: 'dsh-dnf-zservers' },
+            list.length === 0
+              ? h('span', { className: 'dsh-dnf-hint' }, '—')
+              : list.map((server) => {
+                const chipClass = 'dsh-dnf-zchip' + (canPick ? ' dsh-dnf-zchipbtn' : '');
+                const label = String(server.serverName ?? server.serverId);
+                return canPick
+                  ? h('button', {
+                    key: String(server.serverId), type: 'button', className: chipClass,
+                    title: label, onClick: () => pickServer(area, server, crossId),
+                  }, h('span', null, label), h('span', { className: 'dsh-dnf-zpicktag' }, t('toolsPick')))
+                  : h('span', { key: String(server.serverId), className: chipClass, title: label }, label);
+              }))
+          : null;
+        return h('div', { key: id, className: 'dsh-dnf-zarea' },
+          canPick ? h('div', { className: 'dsh-dnf-zarearow' }, main, pickBtn) : main,
+          serverNode);
+      };
+
+      const areaList = (areas, showIsp, crossId) => h('div', { className: 'dsh-dnf-zarealist' },
+        (Array.isArray(areas) ? areas : []).map((area) => areaRow(area, area.servers, undefined, showIsp, crossId)));
+
+      const warnings = Array.isArray(data?.warnings) ? data.warnings : [];
+
+      const body = (() => {
+        if (data === null) return h('p', { className: 'dsh-dnf-hint' }, error || t('viewLoading'));
+        const areas = Array.isArray(data.areas) ? data.areas : [];
+        if (areas.length === 0) return h('p', { className: 'dsh-dnf-hint' }, error || t('viewEmpty'));
+
+        if (view === 1) {
+          const groups = Array.isArray(data.isp) ? data.isp : [];
+          return h('div', { className: 'dsh-dnf-zones' },
+            groups.map((group) => h('div', { key: group.id, className: 'dsh-dnf-zgroup' },
+              h('div', { className: 'dsh-dnf-zgrouphead' },
+                h('h4', { className: 'dsh-dnf-zgrouptitle' }, group.label),
+                h('span', { className: 'dsh-dnf-meta' }, t('viewCount', { n: group.serverCount }))),
+              areaList(Array.isArray(group.areas) ? group.areas : []))),
+            Array.isArray(data.unknownIsp) && data.unknownIsp.length > 0
+              ? h('div', { className: 'dsh-dnf-zgroup' },
+                h('div', { className: 'dsh-dnf-zgrouphead' },
+                  h('h4', { className: 'dsh-dnf-zgrouptitle' }, t('viewUnknownIsp'))),
+                areaList(data.unknownIsp))
+              : null);
+        }
+
+        if (view === 2) return h('div', { className: 'dsh-dnf-zones' }, areaList(areas, true));
+
+        const cross = Array.isArray(data.cross) ? data.cross : [];
+        const loose = data.uncategorized && Array.isArray(data.uncategorized.groups) ? data.uncategorized : { groups: [], serverCount: 0 };
+        return h('div', { className: 'dsh-dnf-zones' },
+          cross.map((group) => h('div', { key: group.id, className: 'dsh-dnf-zgroup' },
+            h('div', { className: 'dsh-dnf-zgrouphead' },
+              h('h4', { className: 'dsh-dnf-zgrouptitle' }, group.id),
+              h('span', { className: 'dsh-dnf-meta' }, t('viewCount', { n: group.serverCount }))),
+            h('div', { className: 'dsh-dnf-zarealist' },
+              (group.groups || []).map((bucket) => areaRow(
+                { areaId: bucket.areaId, areaName: bucket.areaName, servers: bucket.servers },
+                bucket.servers, group.id + '|' + bucket.areaName, false, group.id))))),
+          loose.serverCount === 0
+            ? null
+            : h('div', { className: 'dsh-dnf-zgroup' },
+              h('div', { className: 'dsh-dnf-zgrouphead' },
+                h('h4', { className: 'dsh-dnf-zgrouptitle' }, t('viewUncategorized')),
+                h('span', { className: 'dsh-dnf-meta' }, t('viewCount', { n: loose.serverCount }))),
+              h('div', { className: 'dsh-dnf-zarealist' },
+                loose.groups.map((bucket) => areaRow(
+                  { areaId: bucket.areaId, areaName: bucket.areaName, servers: bucket.servers },
+                  bucket.servers, 'loose|' + bucket.areaName, false, '')))));
+      })();
+
+      return h('div', { className: 'dsh-dnf-zones' },
+        h('div', { className: 'dsh-dnf-zbar' },
+          h('span', { className: 'dsh-dnf-zmeta' }, viewName),
+          view === 3
+            ? h('div', { className: 'dsh-dnf-zsearch' },
+              h('input', {
+                className: 'dsh-dnf-zinput', placeholder: t('viewSearch'), value: query, spellCheck: false,
+                onChange: (event) => setQuery(event.target.value),
+                onKeyDown: (event) => { if (event.key === 'Enter') onSearch(); },
+              }),
+              h('button', { type: 'button', className: 'dsh-dnf-btn', onClick: onSearch }, t('viewSearchBtn')))
+            : null,
+          h('button', { type: 'button', className: 'dsh-dnf-btn', disabled: busy,
+            onClick: () => setView(view === 3 ? 1 : view + 1), }, t('viewNext', { name: nextName })),
+          h('button', { type: 'button', className: 'dsh-dnf-btn', disabled: busy,
+            onClick: () => onRefresh(true), }, busy ? t('viewRefreshing') : t('viewRefresh'))),
+
+        hit === '' ? null : h('p', { className: 'dsh-dnf-ok' }, t('viewSearchHit', { name: hit })),
+        error === '' ? null : h('p', { className: 'dsh-dnf-error' }, error),
+        searchError === '' ? null : h('p', { className: 'dsh-dnf-error' }, searchError),
+        warnings.length === 0 ? null : h('p', { className: 'dsh-dnf-hint' },
+          t('viewWarn', { list: warnings.join('；') })),
+        body);
+    }
+    /** 悬浮窗里的区服选择器：三种视图与设置页一致，只是每行多了【选择】。 */
+    function ZonePicker({ onPick, onClose, t, layer }) {
+      const servers = useServersData();
+      return h(Modal, { title: t('toolsPickZoneTitle'), onClose, t, layer },
+        h(ZoneBrowser, {
+          data: servers.data, busy: servers.busy, error: servers.error,
+          onRefresh: servers.load, t, picker: true,
+          onPick: (pick) => { onPick(pick); onClose(); },
+        }));
+    }
+
+    /** 设置页「区服视图」页签。 */
+    function ZonePane() {
+      const lang = useLang();
+      const t = (key, params) => translate(lang, key, params);
+      useEffect(() => { ensureCss(); }, []);
+      const servers = useServersData();
+      const data = servers.data;
+      const meta = (() => {
+        if (data === null) return t('viewLoading');
+        const areas = Array.isArray(data.areas) ? data.areas : [];
+        const count = areas.reduce((sum, area) => sum + (Array.isArray(area.servers) ? area.servers.length : 0), 0);
+        const at = typeof data.fetchedAt === 'string' && data.fetchedAt !== '' ? formatDate(Date.parse(data.fetchedAt)) : '';
+        return at === ''
+          ? t('viewMetaNoDate', { areas: areas.length, servers: count })
+          : t('viewMeta', { areas: areas.length, servers: count, at });
+      })();
+      return h('div', { className: 'dsh-dnf-section' },
+        h('div', { className: 'dsh-dnf-sechead' },
+          h('h3', { className: 'dsh-dnf-title' }, t('tabZones')),
+          h('p', { className: 'dsh-dnf-hint' }, meta)),
+        h(ZoneBrowser, { data, busy: servers.busy, error: servers.error, onRefresh: servers.load, t }));
+    }
+    /** 把当前表单里已填的 ID 换成 dnf_roles 能用的筛选条件。 */
+    function initialRoleFilter(values, properties, serversData) {
+      const props = properties ?? {};
+      const pick = (name) => (Object.prototype.hasOwnProperty.call(props, name) ? String(values[name] ?? '') : '');
+      const f = {
+        uin: pick('uin'),
+        cross: pick('cross'),
+        area: pick('area'),
+        server: pick('server'),
+        minLevel: pick('minLevel'),
+        maxLevel: pick('maxLevel'),
+        job: pick('job'),
+      };
+      if (serversData && Array.isArray(serversData.areas)) {
+        const areaId = String(values.areaId ?? '');
+        const serverId = String(values.serverId ?? '');
+        if (serverId !== '') {
+          for (const area of serversData.areas) {
+            const found = (area.servers || []).find((server) => String(server.serverId) === serverId);
+            if (found) {
+              if (f.server === '') f.server = String(found.serverName ?? '');
+              if (f.area === '') f.area = String(area.areaName ?? '');
+              if (f.cross === '') f.cross = String(found.cross ?? '');
+              break;
+            }
+          }
+        } else if (areaId !== '' && f.area === '') {
+          const area = serversData.areas.find((item) => String(item.areaId) === areaId);
+          if (area) f.area = String(area.areaName ?? '');
+        }
+      }
+      return f;
+    }
+
+    function hasRoleFilter(f) {
+      return ['uin', 'cross', 'area', 'server', 'minLevel', 'maxLevel', 'job']
+        .some((name) => String(f[name] ?? '').trim() !== '');
+    }
+
+    /** 角色选择弹窗：筛选 → 列出角色 → 选中后把筛选参数与角色参数一起回填。 */
+    function RolePicker({ values, properties, onPick, onClose, t, lang }) {
+      const servers = useServersData();
+      const [filter, setFilter] = useState(() => initialRoleFilter(values, properties, servers.data));
+      const [roles, setRoles] = useState([]);
+      const [matched, setMatched] = useState(0);
+      const [loading, setLoading] = useState(false);
+      const [error, setError] = useState('');
+      const [fetched, setFetched] = useState(false);
+      const [zoneOpen, setZoneOpen] = useState(false);
+      const initRef = useRef(false);
+      const busyRef = useRef(false);
+      const highlight = String(values.roleId ?? '');
+      const setField = (name, value) => setFilter((prev) => ({ ...prev, [name]: value }));
+
+      const fetchRoles = useCallback(async (f, offset) => {
+        if (busyRef.current) return;
+        busyRef.current = true;
+        setLoading(true);
+        setError('');
+        try {
+          const args = { limit: 200, offset };
+          if (String(f.uin ?? '').trim() !== '') args.uin = String(f.uin).trim();
+          if (String(f.cross ?? '').trim() !== '') args.cross = String(f.cross).trim();
+          if (String(f.area ?? '').trim() !== '') args.area = String(f.area).trim();
+          if (String(f.server ?? '').trim() !== '') args.server = String(f.server).trim();
+          if (String(f.minLevel ?? '').trim() !== '') {
+            const n = Number(f.minLevel);
+            if (Number.isFinite(n)) args.minLevel = n;
+          }
+          if (String(f.maxLevel ?? '').trim() !== '') {
+            const n = Number(f.maxLevel);
+            if (Number.isFinite(n)) args.maxLevel = n;
+          }
+          if (String(f.job ?? '').trim() !== '') args.job = String(f.job).trim();
+          const value = await post('tools-run', { name: 'dnf_roles', args });
+          const parsed = typeof value === 'string' ? JSON.parse(value) : value;
+          const list = Array.isArray(parsed?.roles) ? parsed.roles : [];
+          setRoles((prev) => (offset === 0 ? list : prev.concat(list)));
+          setMatched(Number(parsed?.matched ?? list.length));
+          setFetched(true);
+        } catch (failure) {
+          setError(failure?.message ?? String(failure));
+        } finally {
+          busyRef.current = false;
+          setLoading(false);
+        }
+      }, []);
+
+      // 服务器缓存可能比弹窗晚到：等它到了再把 areaId/serverId 换成名字，然后自动取一次。
+      const serversReady = servers.data !== null || servers.error !== '';
+      useEffect(() => {
+        if (!serversReady || initRef.current) return;
+        initRef.current = true;
+        const initial = initialRoleFilter(values, properties, servers.data);
+        setFilter(initial);
+        if (hasRoleFilter(initial) || String(values.roleId ?? '') !== '') fetchRoles(initial, 0);
+      }, [serversReady, servers.data, servers.error, values, properties, fetchRoles]);
+
+      const applyZonePick = (pick) => {
+        setFilter((prev) => ({
+          ...prev,
+          area: String(pick.areaName ?? ''),
+          server: String(pick.serverName ?? ''),
+          cross: String(pick.crossId ?? ''),
+        }));
+      };
+
+      const labelOf = (name) => {
+        const info = PARAM_LABELS[name];
+        return info ? (info[lang] ?? info.zh) : name;
+      };
+      const field = (name, control) => h('label', { className: 'dsh-dnf-field', key: name },
+        h('span', { className: 'dsh-dnf-flabel' }, labelOf(name)), control);
+      const plainField = (name) => field(name, h('input', {
+        className: 'dsh-dnf-input', style: { minHeight: '0' },
+        value: filter[name] ?? '',
+        onChange: (event) => setField(name, event.target.value),
+      }));
+      const zoneField = (name) => field(name, h('div', { className: 'dsh-dnf-fieldrow' },
+        h('input', {
+          className: 'dsh-dnf-input', style: { minHeight: '0' },
+          value: filter[name] ?? '',
+          onChange: (event) => setField(name, event.target.value),
+        }),
+        h('button', { type: 'button', className: 'dsh-dnf-btn', onClick: () => setZoneOpen(true) }, t('toolsPick')),
+      ));
+      const crossOptions = Array.isArray(servers.data?.cross) ? servers.data.cross.map((group) => group.id) : [];
+      const crossField = field('cross', h('select', {
+        className: 'dsh-dnf-select', value: filter.cross ?? '',
+        onChange: (event) => setField('cross', event.target.value),
+      },
+      h('option', { value: '' }, '—'),
+      crossOptions.map((id) => h('option', { key: id, value: id }, id))));
+
+      const filters = h('div', { className: 'dsh-dnf-rolefilters' },
+        h('span', { className: 'dsh-dnf-stitle' }, t('toolsRoleFilter')),
+        field('uin', h(AccountCombo, {
+          value: filter.uin ?? '', t, onChange: (value) => setField('uin', value),
+        })),
+        crossField,
+        zoneField('area'),
+        zoneField('server'),
+        plainField('minLevel'),
+        plainField('maxLevel'),
+        plainField('job'),
+        h('div', { className: 'dsh-dnf-actions' },
+          h('button', {
+            type: 'button', className: 'dsh-dnf-btn', 'data-variant': 'primary',
+            disabled: loading, onClick: () => fetchRoles(filter, 0),
+          }, loading ? t('toolsRoleFetching') : t('toolsRoleFetch')),
+          fetched && roles.length < matched && !loading
+            ? h('button', { type: 'button', className: 'dsh-dnf-btn', onClick: () => fetchRoles(filter, roles.length) }, t('toolsRoleLoadMore'))
+            : null));
+
+      const list = h('div', { className: 'dsh-dnf-rolelist' },
+        roles.map((role, index) => h('button', {
+          key: String(role.roleId ?? index),
+          type: 'button',
+          className: 'dsh-dnf-roleitem' + (String(role.roleId ?? '') === highlight ? ' dsh-dnf-zhit' : ''),
+          onClick: () => onPick(role, filter),
+        },
+        h('span', null,
+          String(role.name ?? role.roleName ?? role.roleId ?? '')
+          + '  Lv.' + String(role.level ?? '') + '  ' + String(role.job ?? '')),
+        h('span', { className: 'dsh-dnf-rolemeta' },
+          [role.cross, role.area, role.server].filter(Boolean).join(' / ')
+          + ' · QQ ' + String(role.uin ?? '') + ' · ID ' + String(role.roleId ?? '')))));
+
+      return h(Modal, { title: t('toolsPickRoleTitle'), onClose, t },
+        filters,
+        error === '' ? null : h('p', { className: 'dsh-dnf-error' }, error),
+        !fetched && !hasRoleFilter(filter)
+          ? h('p', { className: 'dsh-dnf-hint' }, t('toolsRoleNoFilter'))
+          : null,
+        fetched && roles.length === 0
+          ? h('p', { className: 'dsh-dnf-hint' }, t('toolsRoleEmpty'))
+          : null,
+        fetched && roles.length > 0
+          ? h('p', { className: 'dsh-dnf-hint' }, t('toolsRoleCount', { shown: roles.length, total: matched }))
+          : null,
+        fetched && roles.length > 0 ? list : null,
+        zoneOpen
+          ? h(ZonePicker, {
+            t, layer: 2,
+            onClose: () => setZoneOpen(false),
+            onPick: applyZonePick,
+          })
+          : null);
+    }
+    function SettingsSection() {
+      const lang = useLang();
+      const t = (key, params) => translate(lang, key, params);
+      useEffect(() => { ensureCss(); }, []);
+      const [activeTab, setActiveTab] = useState('config');
+
+      const tabs = [
+        { id: 'config', label: t('tabConfig') },
+        { id: 'zones', label: t('tabZones') },
+        { id: 'tools', label: t('tabTools') },
+      ];
+
+      return h('div', { className: 'dsh-dnf-section' },
+        h('div', { className: 'dsh-dnf-tabs', role: 'tablist' },
+          tabs.map((tab) => h('button', {
+            key: tab.id,
+            type: 'button',
+            role: 'tab',
+            className: 'dsh-dnf-tab',
+            'data-active': tab.id === activeTab ? 'true' : 'false',
+            'aria-selected': tab.id === activeTab ? 'true' : 'false',
+            onClick: () => setActiveTab(tab.id),
+          }, tab.label))),
+
+        activeTab === 'zones'
+          ? h(ZonePane)
+          : activeTab === 'tools'
+          ? h(ToolTester)
+          : h('div', { className: 'dsh-dnf-section' },
+            h(ConfigPane),
+            // 登录令牌也放在配置页：用户在一个页面里就能把「配置」和「登录」都处理完。
+            h('div', { className: 'dsh-dnf-divider' }),
+            h(TokenCard, { page: true })));
+    }
+
     const PageCard = () => h(TokenCard, { page: true });
     const SummaryCard = () => h(TokenCard, { page: false });
 

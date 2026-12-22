@@ -14,6 +14,7 @@ import { configStatus, configReset, configSetKey, configGrabKey, configSetDevice
 import { providerFor } from './lib/provider.js';
 import { normalizeEquipment, isDress, EQUIP_ORDER } from './lib/growth.js';
 import { GAME } from './lib/constants.js';
+import { CROSS_ORDER, crossOfServer } from './lib/zones.js';
 
 export const name = 'dnf-helper';
 export const inject = ['tools'];
@@ -161,7 +162,31 @@ function explainRoleCard(card) {
 export function apply(ctx, config) {
   const work = dir(config);
 
-  ctx.tools.register({
+  // 工具表：注册时留一份定义，设置页「工具测试」页签按名字调用。
+  //
+  // 网页侧只能调到这张表里的工具 —— 路由拿到的是工具名，查不到就报错，
+  // 不会变成「网页可以执行宿主任意工具」的入口。
+  const registered = new Map();
+  const registerTool = (definition) => {
+    registered.set(definition.name, definition);
+    ctx.tools.register(definition);
+  };
+  // 给测试页用：名字、说明、参数 schema。schema 直接复用注册时的 parameters，
+  // 页面据此生成表单，以后给工具增删参数不用改前端。
+  const listTools = () => [...registered.values()].map((definition) => ({
+    name: definition.name,
+    description: definition.description,
+    parameters: definition.parameters,
+  }));
+  // 跑一次工具。返回值按注册时的约定就是 JSON 字符串，原样回给页面。
+  const runTool = async (name, args) => {
+    const definition = registered.get(name);
+    if (definition === undefined) throw new Error('没有这个工具：' + String(name));
+    const value = await definition.execute(args ?? {}, undefined);
+    return typeof value === 'string' ? value : JSON.stringify(value, null, 2);
+  };
+
+  registerTool({
     name: 'dnf_login_start',
     output: jsonOut,
     description: '开始一个 QQ 扫码登录：返回授权页 URL，用户在浏览器打开并扫码，然后把跳转后的地址栏内容粘给 dnf_login_finish。',
@@ -181,7 +206,7 @@ export function apply(ctx, config) {
     },
   });
 
-  ctx.tools.register({
+  registerTool({
     name: 'dnf_login_finish',
     output: jsonOut,
     description: '用扫码后跳转地址里的票据换取助手登录态，并保存到本地。',
@@ -202,7 +227,7 @@ export function apply(ctx, config) {
     },
   });
 
-  ctx.tools.register({
+  registerTool({
     name: 'dnf_accounts',
     output: jsonOut,
     description: '列出、删除已保存的 DNF 助手登录态。不传 action 时只列。',
@@ -225,7 +250,7 @@ export function apply(ctx, config) {
     },
   });
 
-  ctx.tools.register({
+  registerTool({
     name: 'dnf_token',
     output: jsonOut,
     description:
@@ -258,7 +283,7 @@ export function apply(ctx, config) {
     },
   });
 
-  ctx.tools.register({
+  registerTool({
     name: 'dnf_config',
     output: jsonOut,
     description:
@@ -301,7 +326,7 @@ export function apply(ctx, config) {
     },
   });
 
-  ctx.tools.register({
+  registerTool({
     name: 'dnf_servers',
     output: jsonOut,
     description: '拉取全部大区与服务器清单，默认缓存 7 天。',
@@ -341,7 +366,7 @@ export function apply(ctx, config) {
     },
   });
 
-  ctx.tools.register({
+  registerTool({
     name: 'dnf_sync_roles',
     output: jsonOut,
     description: '遍历服务器拉取角色列表，带断点续传；跑完结果落本地供 dnf_roles 查询。',
@@ -408,21 +433,23 @@ export function apply(ctx, config) {
     },
   });
 
-  ctx.tools.register({
+  registerTool({
     name: 'dnf_roles',
     output: jsonOut,
-    description: '读取已抓到的角色数据。可按账号、大区、服务器、等级下限、职业关键字过滤。',
+    description: '读取已抓到的角色数据。可按账号、跨区、大区、服务器、等级下限、职业关键字过滤。',
     parameters: {
       type: 'object',
       additionalProperties: false,
       properties: {
         uin: text('只看某个 QQ 号的角色。'),
+        cross: { type: 'string', enum: CROSS_ORDER, description: '只看某个跨区，例如 跨一、跨三A。归属见 lib/zones.js。' },
         area: text('只看某个大区，按名字模糊匹配，例如 广东。'),
         server: text('只看某个服务器，按名字模糊匹配，例如 广东一区。'),
         minLevel: { type: 'integer', minimum: 0, maximum: 200, description: '只看等级不低于该值的角色（含）。' },
         job: text('按职业名过滤，支持中文子串，例如 剑魂。'),
         maxLevel: { type: 'integer', minimum: 0, maximum: 200, description: '只看等级不高于该值的角色。' },
         limit: { type: 'integer', minimum: 1, maximum: 2000, description: '最多返回多少条，默认 200。' },
+        offset: { type: 'integer', minimum: 0, maximum: 100000, description: '跳过前面多少条，默认 0；配合 limit 翻页。' },
         sort: { type: 'string', enum: ['level', 'area', 'name'], description: '排序方式，默认按等级从高到低。' },
         summary: { type: 'boolean', description: 'true 时只返回统计数字，不返回角色明细。' },
       },
@@ -446,6 +473,13 @@ export function apply(ctx, config) {
         return true;
       });
 
+      // 跨区不是接口字段，用本地归属表按服务器 id 过滤；
+      // 表里查不到的服务器 cross 是 ''，按跨区筛时自然不会命中。
+      if (args.cross !== undefined && args.cross !== '') {
+        const wanted = String(args.cross);
+        rows = rows.filter((role) => crossOfServer(role.serverId) === wanted);
+      }
+
       const byLevelDesc = (a, b) => Number(b.level) - Number(a.level) || String(a.roleName).localeCompare(String(b.roleName));
       if (args.sort === 'area') rows.sort((a, b) => String(a.areaName).localeCompare(String(b.areaName)) || Number(a.serverId) - Number(b.serverId) || byLevelDesc(a, b));
       else if (args.sort === 'name') rows.sort((a, b) => String(a.roleName).localeCompare(String(b.roleName)));
@@ -465,15 +499,20 @@ export function apply(ctx, config) {
       if (args.summary) return JSON.stringify(stats);
 
       const limit = args.limit ?? 200;
+      const offset = args.offset ?? 0;
+      const page = rows.slice(offset, offset + limit);
       return JSON.stringify({
         ...stats,
-        returned: Math.min(rows.length, limit),
-        truncated: rows.length > limit,
-        roles: rows.slice(0, limit).map((role) => ({
+        returned: page.length,
+        truncated: rows.length > offset + limit,
+        offset,
+        limit,
+        roles: page.map((role) => ({
           uin: role.uin,
           roleId: role.roleId,
           areaId: role.areaId,
           serverId: role.serverId,
+          cross: crossOfServer(role.serverId),
           area: role.areaName,
           server: role.serverName,
           name: role.roleName,
@@ -484,7 +523,7 @@ export function apply(ctx, config) {
     },
   });
 
-  ctx.tools.register({
+  registerTool({
     name: 'dnf_role_detail',
     output: jsonOut,
     description: '查单个角色的完整信息：战力、公会、觉醒阶段、游戏年龄、在线状态、图标等。',
@@ -511,7 +550,7 @@ export function apply(ctx, config) {
     },
   });
 
-  ctx.tools.register({
+  registerTool({
     name: 'dnf_role_overview',
     output: jsonOut,
     description: '一次取回账号下的主要角色总览（跨服），含战力。比全量遍历快，但只覆盖部分服务器。',
@@ -547,7 +586,7 @@ export function apply(ctx, config) {
     },
   });
 
-  ctx.tools.register({
+  registerTool({
     name: 'dnf_role_equipment',
     output: jsonOut,
     description: '查角色的装备与装扮：14 件实装（武器/称号/防具/首饰/特殊装备/宠物）加 19 件装扮（含幻化），含品质、增幅、锻造、徽章。',
@@ -590,7 +629,7 @@ export function apply(ctx, config) {
     },
   });
 
-  ctx.tools.register({
+  registerTool({
     name: 'dnf_role_stats',
     output: jsonOut,
     description: '查角色的战力与名望：战力值、名望阶段与下一阶段差距、战力排名、名望阶梯表，以及成就数、荣誉截图数、誓约等级、徽章星级。',
@@ -647,7 +686,7 @@ export function apply(ctx, config) {
     },
   });
 
-  ctx.tools.register({
+  registerTool({
     name: 'dnf_role_assets',
     output: jsonOut,
     description: '查角色的资产与进度：金币、点券、临期道具数，团本通关记录，冒险团卡片（深渊记录/誓约产出/星蕴石产出）。',
@@ -703,7 +742,7 @@ export function apply(ctx, config) {
     },
   });
 
-  ctx.tools.register({
+  registerTool({
     name: 'dnf_account_info',
     output: jsonOut,
     description: '查账号本身的信息：登录设备记录、头像历史，以及该账号在助手侧登记的角色列表（字段比 dnf_roles 更全，含是否主角色与战力）。',
@@ -751,7 +790,7 @@ export function apply(ctx, config) {
     },
   });
 
-  ctx.tools.register({
+  registerTool({
     name: 'dnf_sign_in',
     output: jsonOut,
     description:
@@ -777,7 +816,7 @@ export function apply(ctx, config) {
     },
   });
 
-  ctx.tools.register({
+  registerTool({
     name: 'dnf_claim_gift',
     output: jsonOut,
     description:
@@ -824,7 +863,7 @@ export function apply(ctx, config) {
         return [];
       }
     };
-    const routes = makeBridgeRoutes(ctx, work, { trustedHosts });
+    const routes = makeBridgeRoutes(ctx, work, { trustedHosts, listTools, runTool });
     for (const route of routes) {
       sctx.effect(() => sctx.get('webServer').register(route), 'dnf-helper: ' + route.path);
     }
