@@ -9,7 +9,9 @@ import { listAccounts } from './lib/tokenstore.js';
 import { tokenStatus, tokenRefresh, tokenFinish, tokenRemove } from './lib/tokenops.js';
 import { makeBridgeRoutes } from './lib/bridge.js';
 import { flattenServers, syncAccount, dedupeRoles } from './lib/roles.js';
-import { loadConfig } from './lib/config.js';
+import { loadConfig, launcherConfigStatus } from './lib/config.js';
+import { applyConfigPatch, collectStatus, collectZones, launchWithOverrides } from './lib/launcherops.js';
+import { migrateLauncherConfig, legacyLauncherDir } from './lib/dataops.js';
 import { configStatus, configReset, configSetKey, configGrabKey, configSetDevice, configSetGame } from './lib/configops.js';
 import { providerFor } from './lib/provider.js';
 import { normalizeEquipment, isDress, EQUIP_ORDER } from './lib/growth.js';
@@ -162,6 +164,14 @@ function explainRoleCard(card) {
 export function apply(ctx, config) {
   // 数据目录搬迁后会原地改成新目录；工具与 bridge 都读这个变量，切换即时生效。
   let work = dir(config);
+
+  // 合并：把旧启动器的 config.json 一次性并入统一配置（helper 现有值优先、幂等），
+  // 并入后删掉旧文件与空目录。启动时做一次即可，失败不影响插件工作。
+  try {
+    migrateLauncherConfig(work, legacyLauncherDir());
+  } catch (error) {
+    if (ctx.logger && typeof ctx.logger.warn === 'function') ctx.logger.warn('dnf-helper: 迁移启动器配置失败：' + (error?.message ?? String(error)));
+  }
 
   // 工具表：注册时留一份定义，设置页「工具测试」页签按名字调用。
   //
@@ -843,6 +853,90 @@ export function apply(ctx, config) {
       const { provider, role, auth } = await resolveRole(ctx, work, args);
       const result = await provider.claimGift(auth, role, { type: args.type });
       return JSON.stringify({ roleId: role.roleId, ...result });
+    },
+  });
+
+  // ---- 一键启动（原 dnf-launcher 插件合并而来）----
+
+  registerTool({
+    name: 'dnf_launch',
+    output: jsonOut,
+    description:
+      '一键启动 DNF：连上 OneUp 启动器（必要时带调试端口重启它）→ 勾协议 → 切到配置的区服 → 点「开始游戏」→ 等到 DNF.exe 出现即算成功。' +
+      '会真的把游戏拉起来，不可撤销。整个过程可能持续 1~2 分钟（游戏先显示健康忠告黑屏 20~30 秒）。',
+    parameters: {
+      type: 'object',
+      additionalProperties: false,
+      properties: {
+        zone: text('临时覆盖大区名，如「华北区」。省略则用配置值。'),
+        server: text('临时覆盖服务器名，如「华北1区」。省略则用配置值。'),
+        skipServerSwitch: {
+          type: 'boolean',
+          description: 'true 表示不切区服，直接用界面上的当前选择。',
+        },
+      },
+    },
+    isConcurrencySafe: () => false,
+    async execute(args) {
+      return JSON.stringify(await launchWithOverrides(work, args ?? {}));
+    },
+  });
+
+  registerTool({
+    name: 'dnf_status',
+    output: jsonOut,
+    description:
+      '只读体检：OneUp 进程、调试端口、DNF 是否在跑、以及（能连上时）启动器界面上的实时状态——按钮文案、当前区服、协议是否勾选、版本通道。' +
+      '不改任何东西，不会重启 OneUp。',
+    parameters: { type: 'object', additionalProperties: false, properties: {} },
+    isConcurrencySafe: () => true,
+    async execute() {
+      return JSON.stringify(await collectStatus(work));
+    },
+  });
+
+  registerTool({
+    name: 'dnf_zones',
+    output: jsonOut,
+    description:
+      '列出启动器区服弹窗里的大区与服务器（会打开再关掉弹窗，不改任何选择）。' +
+      '用来查配置里该填什么名字。需要 OneUp 已带调试端口在跑。',
+    parameters: {
+      type: 'object',
+      additionalProperties: false,
+      properties: {
+        zone: text('只看某个大区下的服务器；省略则列出全部大区。'),
+      },
+    },
+    isConcurrencySafe: () => false,
+    async execute(args) {
+      return JSON.stringify(await collectZones(work, args?.zone));
+    },
+  });
+
+  registerTool({
+    name: 'dnf_launcher_config',
+    output: jsonOut,
+    description:
+      '读或写启动器配置（与助手共用 <workDir>/config.json，不动 OneUp 自己的配置文件）。' +
+      '不传 set 就是读。set 是一个对象，键必须是白名单里的，值会按类型校验。',
+    parameters: {
+      type: 'object',
+      additionalProperties: false,
+      properties: {
+        set: {
+          type: 'object',
+          additionalProperties: true,
+          description:
+            '要写入的键值。可写：port / oneupExe / zone / server / channelId / autoAgree / killExisting / ' +
+            'connectTimeoutMs / uiReadyTimeoutMs / launchTimeoutMs。',
+        },
+      },
+    },
+    isConcurrencySafe: () => false,
+    async execute(args) {
+      if (args?.set === undefined) return JSON.stringify(launcherConfigStatus(work));
+      return JSON.stringify(applyConfigPatch(work, args.set));
     },
   });
 

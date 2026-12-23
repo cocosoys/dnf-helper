@@ -25,13 +25,22 @@ window.__ModuleLoader__.load({
       }
     };
 
-    async function post(endpoint, body) {
-      const response = await fetch(bridgeUrl(endpoint), {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify(body ?? {}),
-        signal: AbortSignal.timeout(30000),
-      });
+    async function post(endpoint, body, timeoutMs) {
+      const timeout = timeoutMs ?? 30000;
+      let response;
+      try {
+        response = await fetch(bridgeUrl(endpoint), {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify(body ?? {}),
+          signal: AbortSignal.timeout(timeout),
+        });
+      } catch (error) {
+        if (error && (error.name === 'TimeoutError' || error.name === 'AbortError')) {
+          throw new Error('请求超时（' + Math.round(timeout / 1000) + ' 秒），后台可能仍在执行，稍后刷新状态看看');
+        }
+        throw new Error('连不上宿主：' + (error && error.message ? error.message : String(error)));
+      }
       let payload;
       try {
         payload = await response.json();
@@ -174,6 +183,24 @@ window.__ModuleLoader__.load({
       '.dsh-dnf-roleitem{display:flex;flex-direction:column;gap:2px;width:100%;font:inherit;font-size:12px;line-height:18px;text-align:left;padding:7px 9px;border-radius:6px;border:1px solid var(--dsw-alias-border-l2);background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-primary);cursor:pointer;}',
       '.dsh-dnf-roleitem:hover{border-color:var(--dsw-alias-brand-primary);}',
       '.dsh-dnf-rolemeta{font-size:11px;color:var(--dsw-alias-label-secondary);}',
+      // 启动器页签：状态行、配置表单、步骤列表与区服标签。
+      '.dsh-dnf-srow-stack{flex-direction:column;align-items:stretch;gap:8px;}',
+      '.dsh-dnf-srow-stack .dsh-dnf-svalue{max-width:none;justify-content:flex-start;}',
+      '.dsh-dnf-grouptitle{font-size:12px;font-weight:600;color:var(--dsw-alias-label-secondary);margin:0;padding:16px 0 0;}',
+      '.dsh-dnf-linput{font:inherit;font-size:13px;box-sizing:border-box;width:100%;height:32px;padding:0 10px;border-radius:6px;border:.5px solid var(--dsw-alias-border-l3);background:var(--dsw-alias-bg-layer-3);color:var(--dsw-alias-label-primary);outline:none;}',
+      '.dsh-dnf-linput:focus{border-color:var(--dsw-alias-brand-primary);}',
+      '.dsh-dnf-linput-narrow{width:150px;}',
+      '.dsh-dnf-tag[data-tone="muted"]{color:var(--dsw-alias-label-tertiary);}',
+      '.dsh-dnf-chips{display:flex;flex-wrap:wrap;gap:6px;}',
+      '.dsh-dnf-chip{font-size:12px;line-height:18px;padding:2px 8px;border-radius:6px;border:.5px solid var(--dsw-alias-border-l2);background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-secondary);}',
+      '.dsh-dnf-chip[data-checked="true"]{border-color:var(--dsw-alias-brand-primary);color:var(--dsw-alias-brand-primary);font-weight:600;}',
+      '.dsh-dnf-lsteps{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:4px;font-size:12px;line-height:18px;}',
+      '.dsh-dnf-lstep{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;}',
+      '.dsh-dnf-lstep-mark{flex:none;font-weight:600;}',
+      '.dsh-dnf-lstep[data-ok="true"] .dsh-dnf-lstep-mark{color:var(--dsw-alias-state-success-primary);}',
+      '.dsh-dnf-lstep[data-ok="false"] .dsh-dnf-lstep-mark{color:var(--dsw-alias-state-error-primary);}',
+      '.dsh-dnf-lstep-time{color:var(--dsw-alias-label-tertiary);flex:none;}',
+      '.dsh-dnf-lstep-detail{color:var(--dsw-alias-label-secondary);overflow-wrap:anywhere;flex:1 1 200px;}',
     ].join('\n');
 
     // 样式表只挂一次。bundle 页和 row 页可能同时挂两个卡片，谁卸载谁删会
@@ -246,6 +273,88 @@ window.__ModuleLoader__.load({
         secApkPickFail: '浏览器没给出 APK 的本地路径（只有桌面端能给）。请确认 APK 在本机后重试，或点「手动」直接输入密钥。',
         tabConfig: '配置',
         tabTools: '工具测试',
+        tabLauncher: '启动器',
+        lchTitle: 'DNF 启动器',
+        lchHint: '通过 CDP 驱动 OneUp 启动器完成「勾协议 → 选大区 → 选服务器 → 点开始游戏」，不经过 WeGame 界面。',
+        lchRefresh: '刷新状态',
+        lchRefreshing: '刷新中…',
+        lchReading: '正在读取…',
+        lchNotRead: '尚未读取',
+        lchGroupStatus: '运行状态',
+        lchOneup: 'OneUp 进程',
+        lchOneupDesc: 'OneUp 启动器本体是否在运行。',
+        lchRunning: '运行中',
+        lchNotRunning: '未运行',
+        lchProcCount: '共 {n} 个进程（PID {pids}）',
+        lchCdpPort: '调试端口',
+        lchCdpPortDesc: '启动时带的 --remote-debugging-port，本插件靠它驱动界面。',
+        lchCdpOk: 'CDP 可达',
+        lchCdpBad: 'CDP 不可达',
+        lchProto: ' · 协议 {p}',
+        lchPortOwner: '端口 {port} 被 PID {pid} 占用',
+        lchPortFree: '端口 {port} 无监听',
+        lchDnf: 'DNF',
+        lchDnfDesc: '游戏本体是否已经起来。',
+        lchUi: '启动器界面',
+        lchUiDesc: '按钮文案、当前区服与协议勾选状态（读不到多半是 OneUp 没带调试端口）。',
+        lchInGame: '游戏中',
+        lchUnrecognized: '未识别',
+        lchAgreed: '协议已勾选',
+        lchNotAgreed: '协议未勾选',
+        lchModal: '弹窗：{t}',
+        lchModalUnknown: '未知',
+        lchUiNoRead: 'CDP 已连上，但读不到主界面（界面可能还没渲染好）',
+        lchUiHint: 'OneUp 没带调试端口在跑，启动一次即可自动处理',
+        lchCurrentCfg: '当前配置',
+        lchCurrentCfgDesc: '保存在 {file}，不修改 OneUp 自己的配置文件。',
+        lchCfgSummary: '端口 {port} · {zone} / {server}',
+        lchNoZone: '（不切大区）',
+        lchNoServer: '（不切服务器）',
+        lchCfgGroup: '启动器配置',
+        lchUnsaved: '（有未保存的修改）',
+        lchExe: 'OneUp 路径',
+        lchExeDesc: 'OneUp 1.0.0.0 目录下 client.exe 的完整路径。OneUp 没在跑时冷启动必须填这项。',
+        lchExePh: '例如 D:\\MyGame\\...\\OneUp\\1.0.0.0\\client.exe',
+        lchPort: '调试端口',
+        lchPortDesc: 'OneUp 启动时带 --remote-debugging-port 的端口，默认 9222。',
+        lchZone: '大区',
+        lchZoneDesc: '留空表示不切区服，沿用启动器当前选择。',
+        lchZonePh: '如 华北区',
+        lchServer: '服务器',
+        lchServerDesc: '留空表示不切区服，沿用启动器当前选择。',
+        lchServerPh: '如 华北1区',
+        lchSave: '保存',
+        lchSaveDesc: '写入插件自己的 config.json，与 agent 工具读的是同一份。',
+        lchSaving: '保存中…',
+        lchSaveBtn: '保存配置',
+        lchLaunchGroup: '启动与区服',
+        lchReadZones: '读取区服',
+        lchReadZonesDesc: '从启动器界面读出全部大区与服务器，用来核对配置里的名字。',
+        lchReadingZones: '读取中…',
+        lchReadZonesBtn: '读取区服',
+        lchLaunch: '启动游戏',
+        lchLaunchDesc: '会真的拉起 OneUp 与 DNF：先连 CDP（连不上就按配置重启 OneUp），勾协议、切到上面配置的区服，再点「开始游戏」并等 DNF.exe 出现。全程约 1~2 分钟。',
+        lchLaunching: '启动中，请稍候…',
+        lchLaunchBtn: '启动游戏',
+        lchConfirm: '会真的启动 OneUp（必要时重启它）并拉起 DNF，确定继续？',
+        lchLaunchDone: '启动流程完成',
+        lchLaunchNotOk: '启动流程返回未成功，请看下方步骤',
+        lchLaunchOkTitle: '启动流程：完成',
+        lchLaunchFailTitle: '启动流程：未成功',
+        lchLaunchMeta: '复用已有启动器：{reused} · 目标区服：{zone} / {server}',
+        lchYes: '是',
+        lchNo: '否',
+        lchNoSteps: '没有步骤记录。',
+        lchZoneList: '区服列表',
+        lchZoneCurrent: '当前：{s}',
+        lchZoneUnknown: '（未识别）',
+        lchAreasN: '大区（{n}）',
+        lchServers: '服务器',
+        lchNone: '（无）',
+        lchPortInvalid: '调试端口需要是正整数',
+        lchConfigSaved: '配置已保存：{file}',
+        lchTimeout: '请求超时（{s} 秒），后台可能仍在执行，稍后刷新状态看看',
+        lchConnFail: '连不上宿主：{e}',
         toolsTitle: '工具测试',
         toolsDesc: '直接调用本插件注册的工具，与 agent 调用的是同一份实现。参数按工具的 schema 生成，留空就用默认值。',
         toolsLoading: '正在读取工具列表…',
@@ -377,6 +486,88 @@ window.__ModuleLoader__.load({
         secApkPickFail: 'The browser did not expose the APK path (only the desktop app can). Make sure the APK is on this machine, or use Manual to type the key.',
         tabConfig: 'Configuration',
         tabTools: 'Tool tester',
+        tabLauncher: 'Launcher',
+        lchTitle: 'DNF Launcher',
+        lchHint: 'Drives the OneUp launcher through CDP: accept the agreement, pick a zone and server, then click Start. WeGame UI is not used.',
+        lchRefresh: 'Refresh status',
+        lchRefreshing: 'Refreshing…',
+        lchReading: 'Loading…',
+        lchNotRead: 'Not loaded',
+        lchGroupStatus: 'Status',
+        lchOneup: 'OneUp process',
+        lchOneupDesc: 'Whether the OneUp launcher itself is running.',
+        lchRunning: 'Running',
+        lchNotRunning: 'Not running',
+        lchProcCount: '{n} process(es) (PID {pids})',
+        lchCdpPort: 'Debug port',
+        lchCdpPortDesc: 'The --remote-debugging-port OneUp starts with; the plugin drives the UI through it.',
+        lchCdpOk: 'CDP reachable',
+        lchCdpBad: 'CDP unreachable',
+        lchProto: ' · protocol {p}',
+        lchPortOwner: 'Port {port} is held by PID {pid}',
+        lchPortFree: 'Port {port} is not listening',
+        lchDnf: 'DNF',
+        lchDnfDesc: 'Whether the game itself is up.',
+        lchUi: 'Launcher UI',
+        lchUiDesc: 'Button text, current server and agreement state (unreadable usually means OneUp runs without the debug port).',
+        lchInGame: 'In game',
+        lchUnrecognized: 'Unrecognized',
+        lchAgreed: 'Agreement accepted',
+        lchNotAgreed: 'Agreement not accepted',
+        lchModal: 'Dialog: {t}',
+        lchModalUnknown: 'unknown',
+        lchUiNoRead: 'CDP is connected but the main UI cannot be read (it may still be rendering)',
+        lchUiHint: 'OneUp is running without the debug port; launching once fixes that automatically',
+        lchCurrentCfg: 'Current config',
+        lchCurrentCfgDesc: 'Stored in {file}; OneUp\'s own config file is not modified.',
+        lchCfgSummary: 'Port {port} · {zone} / {server}',
+        lchNoZone: '(do not switch zone)',
+        lchNoServer: '(do not switch server)',
+        lchCfgGroup: 'Launcher config',
+        lchUnsaved: ' (unsaved changes)',
+        lchExe: 'OneUp path',
+        lchExeDesc: 'Full path to client.exe under the OneUp 1.0.0.0 directory. Required for a cold start when OneUp is not running.',
+        lchExePh: 'e.g. D:\\MyGame\\...\\OneUp\\1.0.0.0\\client.exe',
+        lchPort: 'Debug port',
+        lchPortDesc: 'Port for --remote-debugging-port when OneUp starts, default 9222.',
+        lchZone: 'Zone',
+        lchZoneDesc: 'Leave empty to keep the launcher\'s current selection.',
+        lchZonePh: 'e.g. 华北区',
+        lchServer: 'Server',
+        lchServerDesc: 'Leave empty to keep the launcher\'s current selection.',
+        lchServerPh: 'e.g. 华北1区',
+        lchSave: 'Save',
+        lchSaveDesc: 'Writes the plugin\'s own config.json, the same file the agent tools read.',
+        lchSaving: 'Saving…',
+        lchSaveBtn: 'Save config',
+        lchLaunchGroup: 'Launch & zones',
+        lchReadZones: 'Read zones',
+        lchReadZonesDesc: 'Reads all zones and servers from the launcher UI to verify the configured names.',
+        lchReadingZones: 'Reading…',
+        lchReadZonesBtn: 'Read zones',
+        lchLaunch: 'Launch game',
+        lchLaunchDesc: 'Really starts OneUp and DNF: connect CDP (restarting OneUp per config if needed), accept the agreement, switch to the configured zone, click Start and wait for DNF.exe. Takes 1-2 minutes.',
+        lchLaunching: 'Launching, please wait…',
+        lchLaunchBtn: 'Launch game',
+        lchConfirm: 'This really starts OneUp (restarting it if needed) and launches DNF. Continue?',
+        lchLaunchDone: 'Launch flow finished',
+        lchLaunchNotOk: 'Launch flow reported failure; see the steps below',
+        lchLaunchOkTitle: 'Launch flow: done',
+        lchLaunchFailTitle: 'Launch flow: failed',
+        lchLaunchMeta: 'Reused existing launcher: {reused} · Target zone: {zone} / {server}',
+        lchYes: 'yes',
+        lchNo: 'no',
+        lchNoSteps: 'No step records.',
+        lchZoneList: 'Zone list',
+        lchZoneCurrent: 'Current: {s}',
+        lchZoneUnknown: '(unrecognized)',
+        lchAreasN: 'Zones ({n})',
+        lchServers: 'Servers',
+        lchNone: '(none)',
+        lchPortInvalid: 'Debug port must be a positive integer',
+        lchConfigSaved: 'Config saved: {file}',
+        lchTimeout: 'Request timed out after {s}s; it may still be running in the background, refresh status later',
+        lchConnFail: 'Cannot reach host: {e}',
         toolsTitle: 'Tool tester',
         toolsDesc: 'Calls the tools this plugin registered, the same implementation the agent uses. Fields come from each tool schema; leave one empty to use its default.',
         toolsLoading: 'Reading the tool list…',
@@ -679,8 +870,8 @@ window.__ModuleLoader__.load({
      * 一行「标题 + 说明 + 右侧控件」。设置页分区用它铺所有配置项。
      * wide 为 true 时右侧控件区不再限宽，可以撑满剩余宽度（密钥行用）。
      */
-    function SectionRow({ title, desc, children, wide }) {
-      return h('div', { className: 'dsh-dnf-srow' + (wide ? ' dsh-dnf-srow-wide' : '') },
+    function SectionRow({ title, desc, children, wide, stack }) {
+      return h('div', { className: 'dsh-dnf-srow' + (wide ? ' dsh-dnf-srow-wide' : '') + (stack ? ' dsh-dnf-srow-stack' : '') },
         h('div', { className: 'dsh-dnf-slabel' },
           h('span', { className: 'dsh-dnf-stitle' }, title),
           desc === undefined || desc === '' ? null : h('span', { className: 'dsh-dnf-sdesc' }, desc)),
@@ -2421,6 +2612,290 @@ window.__ModuleLoader__.load({
           })
           : null);
     }
+    function LauncherPane() {
+      const lang = useLang();
+      const t = (key, params) => translate(lang, key, params);
+      const [status, setStatus] = useState(null);
+      const [form, setForm] = useState({ oneupExe: '', port: '9222', zone: '', server: '' });
+      const [dirty, setDirty] = useState(false);
+      const dirtyRef = useRef(false);
+      const [busy, setBusy] = useState('');
+      const [error, setError] = useState('');
+      const [notice, setNotice] = useState('');
+      const [zones, setZones] = useState(null);
+      const [launch, setLaunch] = useState(null);
+      const aliveRef = useRef(true);
+
+      const formFromStatus = (s) => {
+        const c = (s && s.config && s.config.config) || {};
+        return {
+          oneupExe: typeof c.oneupExe === 'string' ? c.oneupExe : '',
+          port: String(c.port ?? 9222),
+          zone: typeof c.zone === 'string' ? c.zone : '',
+          server: typeof c.server === 'string' ? c.server : '',
+        };
+      };
+
+      const markDirty = (next) => {
+        setForm(next);
+        dirtyRef.current = true;
+        setDirty(true);
+      };
+
+      const refresh = useCallback(async () => {
+        setBusy('status');
+        setError('');
+        try {
+          const s = await post('launcher-status', {}, 30000);
+          if (!aliveRef.current) return;
+          setStatus(s);
+          if (!dirtyRef.current) setForm(formFromStatus(s));
+        } catch (e) {
+          if (aliveRef.current) setError(String((e && e.message) || e));
+        } finally {
+          if (aliveRef.current) setBusy('');
+        }
+      }, []);
+
+      useEffect(() => {
+        aliveRef.current = true;
+        ensureCss();
+        refresh();
+        return () => { aliveRef.current = false; };
+      }, [refresh]);
+
+      const saveConfig = async () => {
+        const port = Number(form.port);
+        if (!Number.isFinite(port) || port <= 0) {
+          setError(t('lchPortInvalid'));
+          return;
+        }
+        setBusy('save');
+        setError('');
+        setNotice('');
+        try {
+          const result = await post('launcher-config-set', {
+            set: {
+              oneupExe: form.oneupExe.trim(),
+              port,
+              zone: form.zone.trim(),
+              server: form.server.trim(),
+            },
+          }, 30000);
+          dirtyRef.current = false;
+          setDirty(false);
+          if (result && result.status) setForm(formFromStatus({ config: result.status }));
+          setNotice(t('lchConfigSaved', { file: (result && result.status && result.status.configFile) || 'config.json' }));
+          await refresh();
+        } catch (e) {
+          setError(String((e && e.message) || e));
+        } finally {
+          if (aliveRef.current) setBusy('');
+        }
+      };
+
+      const loadZones = async () => {
+        setBusy('zones');
+        setError('');
+        setNotice('');
+        try {
+          const z = await post('launcher-zones', { zone: form.zone.trim() || undefined }, 60000);
+          if (!aliveRef.current) return;
+          setZones(z);
+        } catch (e) {
+          if (aliveRef.current) setError(String((e && e.message) || e));
+        } finally {
+          if (aliveRef.current) setBusy('');
+        }
+      };
+
+      const doLaunch = async () => {
+        const ok = typeof window.confirm === 'function' ? window.confirm(t('lchConfirm')) : true;
+        if (!ok) return;
+        setBusy('launch');
+        setError('');
+        setNotice('');
+        setLaunch(null);
+        try {
+          const out = await post('launcher-start', {
+            zone: form.zone.trim() || undefined,
+            server: form.server.trim() || undefined,
+          }, 180000);
+          if (!aliveRef.current) return;
+          setLaunch(out);
+          setNotice(out && out.ok ? t('lchLaunchDone') : t('lchLaunchNotOk'));
+          await refresh();
+        } catch (e) {
+          if (aliveRef.current) setError(String((e && e.message) || e));
+        } finally {
+          if (aliveRef.current) setBusy('');
+        }
+      };
+
+      const working = busy !== '';
+      const cfgWrap = status && status.config;
+      const cfg = (cfgWrap && cfgWrap.config) || {};
+      const procs = (status && status.processes) || {};
+      const clientList = Array.isArray(procs.client) ? procs.client : [];
+      const cdp = (status && status.cdp) || {};
+      const ui = status && status.ui;
+
+      const tag = (tone, children, key) => h('span', { key, className: 'dsh-dnf-tag', 'data-tone': tone }, children);
+
+      const field = (label, desc, value, onChange, placeholder) => h(SectionRow, { title: label, desc: desc },
+        h('input', {
+          className: 'dsh-dnf-linput dsh-dnf-linput-narrow',
+          type: 'text',
+          value: value,
+          placeholder: placeholder || '',
+          disabled: working,
+          spellCheck: false,
+          onChange: (event) => onChange(event.target.value),
+        }));
+
+      return h('div', { className: 'dsh-dnf-section' },
+        h('div', { className: 'dsh-dnf-sechead dsh-dnf-sechead-row' },
+          h('div', { className: 'dsh-dnf-sechead-text' },
+            h('h3', { className: 'dsh-dnf-title' }, t('lchTitle')),
+            h('p', { className: 'dsh-dnf-hint' }, t('lchHint'))),
+          h('div', { className: 'dsh-dnf-actions' },
+            h('button', {
+              type: 'button', className: 'dsh-dnf-btn', disabled: working,
+              onClick: () => { setNotice(''); refresh(); },
+            }, busy === 'status' ? t('lchRefreshing') : t('lchRefresh')))),
+
+        error === '' ? null : h('p', { className: 'dsh-dnf-error' }, error),
+        notice === '' ? null : h('p', { className: 'dsh-dnf-ok' }, notice),
+
+        h('div', { className: 'dsh-dnf-group' },
+          h('h4', { className: 'dsh-dnf-grouptitle' }, t('lchGroupStatus')),
+
+          h(SectionRow, { title: t('lchOneup'), desc: t('lchOneupDesc') },
+            status === null
+              ? h('span', { className: 'dsh-dnf-hint' }, busy === 'status' ? t('lchReading') : t('lchNotRead'))
+              : (clientList.length > 0
+                ? [tag('ok', t('lchRunning'), 't'), h('span', { key: 'c', className: 'dsh-dnf-hint' }, t('lchProcCount', { n: clientList.length, pids: clientList.join(', ') }))]
+                : tag('muted', t('lchNotRunning')))),
+
+          h(SectionRow, { title: t('lchCdpPort'), desc: t('lchCdpPortDesc') },
+            status === null
+              ? h('span', { className: 'dsh-dnf-hint' }, '—')
+              : (cdp.reachable
+                ? [tag('ok', t('lchCdpOk'), 't'),
+                  h('span', { key: 'v', className: 'dsh-dnf-hint' }, (cdp.browser || '—') + (cdp.protocol ? t('lchProto', { p: cdp.protocol }) : ''))]
+                : [tag('warn', t('lchCdpBad'), 't'),
+                  h('span', { key: 'v', className: 'dsh-dnf-hint' }, procs.portOwner
+                    ? t('lchPortOwner', { port: cfg.port ?? 9222, pid: procs.portOwner })
+                    : t('lchPortFree', { port: cfg.port ?? 9222 }))])),
+
+          h(SectionRow, { title: t('lchDnf'), desc: t('lchDnfDesc') },
+            status === null
+              ? h('span', { className: 'dsh-dnf-hint' }, '—')
+              : (procs.dnf ? tag('ok', t('lchRunning')) : tag('muted', t('lchNotRunning')))),
+
+          h(SectionRow, { title: t('lchUi'), desc: t('lchUiDesc') },
+            status === null
+              ? h('span', { className: 'dsh-dnf-hint' }, '—')
+              : (ui
+                ? [
+                  tag(ui.playing || ui.canStart ? 'ok' : 'warn', ui.playing ? t('lchInGame') : (ui.mainButtonText ?? t('lchUnrecognized')), 'btn'),
+                  tag(ui.agreed ? 'ok' : 'warn', ui.agreed ? t('lchAgreed') : t('lchNotAgreed'), 'ag'),
+                  ui.hasModal ? tag('warn', t('lchModal', { t: ui.modalTitle ?? t('lchModalUnknown') }), 'md') : null,
+                  ui.serverText ? h('span', { key: 'sv', className: 'dsh-dnf-code' }, String(ui.serverText).replace(/\s+/g, ' ')) : null,
+                ]
+                : h('span', { className: 'dsh-dnf-hint' }, cdp.reachable
+                  ? t('lchUiNoRead') + (cdp.error ? '：' + cdp.error : '')
+                  : (cdp.hint || t('lchUiHint'))))),
+
+          h(SectionRow, { title: t('lchCurrentCfg'), desc: t('lchCurrentCfgDesc', { file: (cfgWrap && cfgWrap.configFile) || 'config.json' }) },
+            h('span', { className: 'dsh-dnf-code' },
+              t('lchCfgSummary', {
+                port: cfg.port ?? '—',
+                zone: cfg.zone || t('lchNoZone'),
+                server: cfg.server || t('lchNoServer'),
+              })))),
+
+        h('div', { className: 'dsh-dnf-group' },
+          h('h4', { className: 'dsh-dnf-grouptitle' }, t('lchCfgGroup') + (dirty ? t('lchUnsaved') : '')),
+
+          h(SectionRow, { title: t('lchExe'), desc: t('lchExeDesc'), stack: true },
+            h('input', {
+              className: 'dsh-dnf-linput',
+              type: 'text',
+              value: form.oneupExe,
+              placeholder: t('lchExePh'),
+              disabled: working,
+              spellCheck: false,
+              onChange: (event) => markDirty({ ...form, oneupExe: event.target.value }),
+            })),
+
+          field(t('lchPort'), t('lchPortDesc'), form.port, (value) => markDirty({ ...form, port: value }), ''),
+          field(t('lchZone'), t('lchZoneDesc'), form.zone, (value) => markDirty({ ...form, zone: value }), t('lchZonePh')),
+          field(t('lchServer'), t('lchServerDesc'), form.server, (value) => markDirty({ ...form, server: value }), t('lchServerPh')),
+
+          h(SectionRow, { title: t('lchSave'), desc: t('lchSaveDesc') },
+            h('button', {
+              type: 'button', className: 'dsh-dnf-btn', 'data-variant': 'primary',
+              disabled: working || !dirty,
+              onClick: saveConfig,
+            }, busy === 'save' ? t('lchSaving') : t('lchSaveBtn')))),
+
+        h('div', { className: 'dsh-dnf-group' },
+          h('h4', { className: 'dsh-dnf-grouptitle' }, t('lchLaunchGroup')),
+
+          h(SectionRow, { title: t('lchReadZones'), desc: t('lchReadZonesDesc') },
+            h('button', {
+              type: 'button', className: 'dsh-dnf-btn', disabled: working, onClick: loadZones,
+            }, busy === 'zones' ? t('lchReadingZones') : t('lchReadZonesBtn'))),
+
+          h(SectionRow, { title: t('lchLaunch'), desc: t('lchLaunchDesc') },
+            h('button', {
+              type: 'button', className: 'dsh-dnf-btn', 'data-variant': 'primary',
+              disabled: working, onClick: doLaunch,
+            }, busy === 'launch' ? t('lchLaunching') : t('lchLaunchBtn'))),
+
+          launch
+            ? h(SectionRow, {
+              title: launch.ok ? t('lchLaunchOkTitle') : t('lchLaunchFailTitle'),
+              desc: t('lchLaunchMeta', {
+                reused: launch.reusedExistingLauncher ? t('lchYes') : t('lchNo'),
+                zone: launch.zone,
+                server: launch.server,
+              }),
+              stack: true,
+            },
+              Array.isArray(launch.steps) && launch.steps.length > 0
+                ? h('ul', { className: 'dsh-dnf-lsteps' },
+                  launch.steps.map((step, index) => h('li', {
+                    key: index, className: 'dsh-dnf-lstep', 'data-ok': step.ok ? 'true' : 'false',
+                  },
+                  h('span', { className: 'dsh-dnf-lstep-mark' }, step.ok ? '✓' : '✗'),
+                  h('span', null, step.name),
+                  h('span', { className: 'dsh-dnf-lstep-time' }, step.atMs + 'ms'),
+                  h('span', { className: 'dsh-dnf-lstep-detail' },
+                    step.ok ? JSON.stringify(step.detail) : (step.error ?? '')))))
+                : h('span', { className: 'dsh-dnf-hint' }, t('lchNoSteps')))
+            : null,
+
+          zones
+            ? h(SectionRow, {
+              title: t('lchZoneList'),
+              desc: t('lchZoneCurrent', { s: zones.currentServer ? String(zones.currentServer).replace(/\s+/g, ' ') : t('lchZoneUnknown') }),
+              stack: true,
+            },
+              h('span', { className: 'dsh-dnf-sdesc' }, t('lchAreasN', { n: Array.isArray(zones.zones) ? zones.zones.length : 0 })),
+              h('div', { className: 'dsh-dnf-chips' },
+                (zones.zones || []).map((zone) => h('span', {
+                  key: zone.text, className: 'dsh-dnf-chip', 'data-checked': zone.checked ? 'true' : 'false',
+                }, zone.text))),
+              h('span', { className: 'dsh-dnf-sdesc' }, t('lchServers')),
+              h('div', { className: 'dsh-dnf-chips' },
+                (zones.servers || []).length > 0
+                  ? zones.servers.map((name) => h('span', { key: name, className: 'dsh-dnf-chip' }, name))
+                  : h('span', { className: 'dsh-dnf-hint' }, t('lchNone'))))
+            : null));
+    }
+
     function SettingsSection() {
       const lang = useLang();
       const t = (key, params) => translate(lang, key, params);
@@ -2431,6 +2906,7 @@ window.__ModuleLoader__.load({
         { id: 'config', label: t('tabConfig') },
         { id: 'zones', label: t('tabZones') },
         { id: 'tools', label: t('tabTools') },
+        { id: 'launcher', label: t('tabLauncher') },
       ];
 
       return h('div', { className: 'dsh-dnf-section' },
@@ -2447,6 +2923,8 @@ window.__ModuleLoader__.load({
 
         activeTab === 'zones'
           ? h(ZonePane)
+          : activeTab === 'launcher'
+          ? h(LauncherPane)
           : activeTab === 'tools'
           ? h(ToolTester)
           : h('div', { className: 'dsh-dnf-section' },
