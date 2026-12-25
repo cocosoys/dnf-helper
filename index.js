@@ -862,8 +862,9 @@ export function apply(ctx, config) {
     name: 'dnf_launch',
     output: jsonOut,
     description:
-      '一键启动 DNF：连上 OneUp 启动器（必要时带调试端口重启它）→ 勾协议 → 切到配置的区服 → 点「开始游戏」→ 等到 DNF.exe 出现即算成功。' +
-      '会真的把游戏拉起来，不可撤销。整个过程可能持续 1~2 分钟（游戏先显示健康忠告黑屏 20~30 秒）。',
+      '一键启动 DNF：默认快速启动——连上 OneUp 取登录态（OneUp 保持运行；OneUp 需要管理员权限，未启动时请先手动以管理员身份打开并登录）→ 由插件自建本地 RPC 服务并直接拉起 DNF → 等到 DNF 回报登录成功即算成功。' +
+      'fastLaunch=false 时仍走旧流程：勾协议 → 切区服 → 点「开始游戏」。会真的把游戏拉起来，不可撤销。' +
+      '整个过程可能持续 1~2 分钟（游戏先显示健康忠告黑屏 20~30 秒）。',
     parameters: {
       type: 'object',
       additionalProperties: false,
@@ -932,7 +933,7 @@ export function apply(ctx, config) {
           additionalProperties: true,
           description:
             '要写入的键值。可写：port / oneupExe / zone / server / channelId / autoAgree / killExisting / ' +
-            'connectTimeoutMs / uiReadyTimeoutMs / launchTimeoutMs。',
+            'connectTimeoutMs / uiReadyTimeoutMs / launchTimeoutMs / fastLaunch（true 走快速启动，false 走 OneUp 界面点击）。',
         },
       },
     },
