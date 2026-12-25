@@ -10,7 +10,7 @@ import { tokenStatus, tokenRefresh, tokenFinish, tokenRemove } from './lib/token
 import { makeBridgeRoutes } from './lib/bridge.js';
 import { flattenServers, syncAccount, dedupeRoles } from './lib/roles.js';
 import { loadConfig, launcherConfigStatus } from './lib/config.js';
-import { applyConfigPatch, collectStatus, collectZones, launchWithOverrides } from './lib/launcherops.js';
+import { applyConfigPatch, collectStatus, launchWithOverrides } from './lib/launcherops.js';
 import { migrateLauncherConfig, legacyLauncherDir } from './lib/dataops.js';
 import { configStatus, configReset, configSetKey, configGrabKey, configSetDevice, configSetGame } from './lib/configops.js';
 import { providerFor } from './lib/provider.js';
@@ -298,7 +298,7 @@ export function apply(ctx, config) {
     description:
       '查看或修改插件配置（XXTEA 密钥、设备指纹、默认游戏）。' +
       'action=get 查看；set-key 手动设密钥；grab-key 从 DNF 助手 APK 自动提取密钥（推荐）；' +
-      'set-device 改设备指纹（不推荐）；set-game 切换端游/手游；reset 恢复默认。',
+      'set-device 改设备指纹（不推荐）；set-game 切换端游/手游；reset 恢复默认（设备 ID 会重新随机生成）。',
     parameters: {
       type: 'object',
       additionalProperties: false,
@@ -306,7 +306,7 @@ export function apply(ctx, config) {
         action: {
           type: 'string',
           enum: ['get', 'set-key', 'grab-key', 'set-device', 'set-game', 'reset'],
-          description: '默认 get。',
+          description: '默认 get。reset 会把设备 ID 重新随机生成，已登录账号可能需要重新登录。',
         },
         key: text('set-key 时用：16 位十六进制密钥。'),
         apkPath: text('grab-key 时用：DNF 助手 APK 的完整路径。'),
@@ -895,6 +895,8 @@ export function apply(ctx, config) {
     },
   });
 
+  // 已停用（原 dnf-launcher「读取区服」功能迁移而来）：设置页入口已移除，此工具保留在注释里不再注册。
+  /*
   registerTool({
     name: 'dnf_zones',
     output: jsonOut,
@@ -913,6 +915,7 @@ export function apply(ctx, config) {
       return JSON.stringify(await collectZones(work, args?.zone));
     },
   });
+  */
 
   registerTool({
     name: 'dnf_launcher_config',
