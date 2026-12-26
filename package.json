@@ -7,11 +7,15 @@
   "engines": {
     "node": ">=20"
   },
+  "scripts": {
+    "test": "node test/run-automation.mjs"
+  },
   "exports": {
     ".": "./index.js",
     "./client": "./client.js",
     "./locale/*.json": "./locale/*.json",
     "./icon": "./icon.svg",
+    "./automation": "./lib/automation/index.js",
     "./package.json": "./package.json"
   },
   "files": [

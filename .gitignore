@@ -5,3 +5,6 @@ node_modules/
 # 本地分析用的 APK 与解包产物（体积大、含二进制）
 temp/
 .apk/
+
+# 独立 AI 驱动包（本地维护，不随插件发布）
+/ai-packages/

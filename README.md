@@ -29,6 +29,24 @@
     lib/growth.js       /play 下的养成数据：装备、属性、金币、誓约、团本、冒险团
     lib/signin.js       签到与礼包领取（写操作）
 
+### 自动化扩展骨架（lib/automation）
+
+首期只提供通用接口契约、门禁与策略，不包含真实窗口驱动/截图实现，也不内置具体游戏配置，不注入或修改游戏：
+
+- window-profile.js  通用 WindowProfile：区域与缩放坐标换算；具体窗口 profile 由调用方或任务包提供
+- contracts.js       WindowDriver / PerceptionProvider / DecisionPolicy / Capability / TaskExecutor 接口
+- registry.js        通用注册表与各类能力注册表
+- model-provider.js  ModelProvider 抽象、OpenAI 兼容实现、DSH 宿主桥接
+- decision.js        大技能优先策略（LargeSkillPolicy）与 AI 低置信/超时兜底仲裁；特殊技能标签由调用方传入
+- packages.js        data/js 任务包校验、信任门禁与本地注册表
+- experience.js      轨迹 → 自动重放 → AI 审查 → 自动/人工确认管线
+- triggers.js        登录后 opt-in / 面板 / 工具三种触发统一入口
+- index.js           通过 @local/dnf-helper/automation 统一导出
+
+DNF 专用窗口 profile、操作名、特殊技能标签与提示词属于独立 AI 驱动包（本地 `ai-packages/`，被 `.gitignore` 排除），不随插件发布。
+
+安全约束：导入 JS 必须人工标记为完全可信；AI 自动确认只能启用经验生成的技能，且高风险或要求人工确认的包必须由用户确认；大技能兜底默认开启，可关闭。运行 npm test 执行自动化测试。
+
 ## 工具
 
 | 工具 | 作用 |
